@@ -84,7 +84,8 @@
 .offer-eligible-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .offer-eligible-card { display: grid; grid-template-columns: 57px minmax(0, 1fr); gap: 4px 8px; align-items: center; }
 .offer-eligible-card strong { color: var(--map-ink); line-height: 1.3; overflow-wrap: anywhere; }
-.offer-eligible-card .card-artwork { width: 57px; grid-row: span 2; align-self: start; }
+.offer-eligible-card .card-artwork { width: 57px; }
+.offer-eligible-card:has(.offer-status) .card-artwork { grid-row: span 2; }
 .offer-eligible-card:has(.offer-status) strong { align-self: end; }
 .offer-eligible-card .offer-status { grid-column: 2; }
 .offer-extra-cards summary { padding-block: 3px; cursor: pointer; color: #5236b8; font-size: .8rem; font-weight: 680; }
@@ -98,11 +99,12 @@
 .map-card-title span { border-radius: 999px; background: #eee7ff; color: #4d35ae; padding: 4px 9px; font-size: .75rem; font-weight: 700; }
 .map-card-options, .map-bank-group { display: grid; gap: 8px; }
 .map-bank-group { margin: 0; min-width: 0; padding: 0; border: 0; }
-.map-bank-group legend { padding: 5px 0; color: var(--map-muted); font-size: .77rem; font-weight: 720; }
+.map-bank-group legend { padding: 9px 0 5px; color: #282044; font-size: 1rem; font-weight: 780; }
 .map-card-entry { border: 1px solid var(--map-edge); background: #fffefa; border-radius: 14px; }
 .map-card-entry:has(input:checked) { background: #f1ebff; border-color: #5b42c957; }
 .map-card-choice { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px; cursor: pointer; }
-.map-card-choice strong { font-size: .86rem; overflow-wrap: anywhere; }
+.map-card-name { display: grid; gap: 4px; min-width: 0; }
+.map-card-name strong { font-size: .94rem; line-height: 1.3; overflow-wrap: anywhere; }
 .card-artwork { position: relative; display: inline-grid; place-items: center; width: 76px; aspect-ratio: 8 / 5; border-radius: 6px; background: linear-gradient(145deg, #6a4bd7, #392888); color: #f8f4ff; }
 .card-artwork img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
 .card-artwork img[hidden] { display: none; }
