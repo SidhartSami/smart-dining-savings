@@ -4,7 +4,7 @@ function percentage(amount, rate) {
   return Math.floor((amount * rate + basisPoints / 2) / basisPoints);
 }
 
-function payable(subtotal, { serviceChargeBps, taxBps }) {
+export function payable(subtotal, { serviceChargeBps, taxBps }) {
   const serviceCharge = percentage(subtotal, serviceChargeBps);
   return subtotal + serviceCharge + percentage(subtotal + serviceCharge, taxBps);
 }
@@ -24,7 +24,7 @@ export function compareDeals({ branch, offers, cardProductIds, subtotal, diningD
       subtotal >= offer.minimumSpend
     )
     .map((offer) => {
-      const discount = Math.min(percentage(subtotal, offer.discountBps), offer.cap);
+      const discount = Math.min(percentage(subtotal, offer.discountBps), offer.cap ?? subtotal);
       const estimatedTotal = payable(subtotal - discount, branch);
       return { ...offer, discount, estimatedTotal, estimatedSavings: baseline - estimatedTotal };
     })
