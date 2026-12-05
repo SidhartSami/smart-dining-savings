@@ -27,6 +27,11 @@
   gap: 4px;
 }
 
+.sd-feed-brand {
+  justify-self: start;
+  margin-bottom: 8px;
+}
+
 .sd-feed-heading h1 {
   font-size: clamp(1.75rem, 3.6vw, 2.5rem);
   font-weight: 600;

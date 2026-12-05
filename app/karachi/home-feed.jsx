@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { buildHomeFeed } from '../../src/home-feed.js';
 import { discountLabel, foodLabels } from '../../src/karachi-map.js';
+import BrandLogo from '../components/brand-logo.jsx';
 import './home-feed.css';
 
 const CATEGORIES = [
@@ -86,6 +87,7 @@ export default function HomeFeed({
       <div className="sd-feed-inner">
         <header className="sd-feed-header">
           <div className="sd-feed-heading">
+            <div className="brand-lockup sd-feed-brand"><BrandLogo /></div>
             <h1 id="sd-feed-title">Nearby offers</h1>
             <p>{subtitle}</p>
           </div>
