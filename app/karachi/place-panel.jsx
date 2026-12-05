@@ -9,7 +9,7 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
   const { place, offers, distance } = row;
   const cardNames = new Map(cards.map((card) => [card.id, card.name]));
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
-  const osm = `https://www.openstreetmap.org/${place.id}`;
+  const reference = place.website || `https://www.openstreetmap.org/${place.id}`;
 
   return (
     <article className="map-place-detail" aria-labelledby="place-title">
@@ -24,7 +24,7 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
       {place.hours && <p className="map-secondary"><CalendarDays size={16} aria-hidden="true" /> {place.hours}</p>}
       <div className="map-place-links">
         <a href={directions} target="_blank" rel="noreferrer"><Navigation size={16} aria-hidden="true" /> Directions</a>
-        <a href={osm} target="_blank" rel="noreferrer">OpenStreetMap <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <a href={reference} target="_blank" rel="noreferrer">{place.website ? 'Restaurant website' : 'OpenStreetMap'} <ArrowUpRight size={15} aria-hidden="true" /></a>
       </div>
       <section className="map-offers" aria-labelledby="card-offers-title">
         <h3 id="card-offers-title"><Tag size={17} aria-hidden="true" /> Card offers</h3>
@@ -33,8 +33,9 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
             <div><strong>{discountLabel(offer)}</strong>{offer.cap && <span>Max {money(offer.cap * 100)}</span>}</div>
             <p>{offer.issuer} · {offer.cardIds.map((id) => cardNames.get(id)).join(', ')}</p>
             {offer.days && <p>{offer.days} only</p>}
-            <p className="map-secondary">{offer.endsOn ? `Through ${dateLabel(offer.endsOn)}` : 'End date unpublished'}. Confirm participation with this branch.</p>
-            <a href={offer.source} target="_blank" rel="noreferrer">Bank notice <ArrowUpRight size={14} aria-hidden="true" /></a>
+            {offer.terms && <p>{offer.terms}</p>}
+            <p className="map-secondary">{offer.endsOn ? `Through ${dateLabel(offer.endsOn)}` : 'End date unpublished'}. {!offer.branchConfirmed && 'Confirm participation with this branch.'}</p>
+            <a href={offer.source} target="_blank" rel="noreferrer">{offer.sourceLabel ?? 'Bank notice'} <ArrowUpRight size={14} aria-hidden="true" /></a>
           </article>
         )) : <p className="map-empty">{selected.length && place.offers.length
           ? 'The listed offers don’t match your selected cards.'
