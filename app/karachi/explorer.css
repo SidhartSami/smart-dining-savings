@@ -24,6 +24,12 @@
   height: 100%;
 }
 
+.karachi-map-layer {
+  /* Keep Leaflet panes and GPU-rendered tiles below the app controls. */
+  z-index: 0;
+  isolation: isolate;
+}
+
 .karachi-map-canvas {
   background: #eceae3;
 }
@@ -318,7 +324,7 @@
 /* Floating Pill Bottom Navigation Dock (Image 2) */
 .map-bottom {
   position: absolute;
-  z-index: 14;
+  z-index: 30;
   inset-inline: 12px;
   bottom: var(--map-bottom);
   display: flex;
