@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronRight, Coffee, CreditCard, Crosshair, List, Map as MapIcon, MapPin, Minus, Plus, Tag, Utensils } from 'lucide-react';
+import { ChevronRight, Coffee, CreditCard, Crosshair, List, Map as MapIcon, Minus, Plus, Search, Tag, Utensils } from 'lucide-react';
 import { Button, Glass, Input, TabBar } from 'glisse';
 import { discountLabel, distanceKm, foodLabels, inBounds, karachiBounds, karachiCenter, mapResults, matchingOffers, unpackMapCatalog } from '../../src/karachi-map.js';
 import { MapCardPanel } from './card-panel.jsx';
@@ -144,8 +144,8 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
         <MapCanvas rows={rows} activeId={activeId} position={position} focus={focus} onView={setLocation} onReady={onReady} onPlace={openPlace} />
       </div>
       <header className="map-top">
-        <Glass className="map-location-badge"><span className="map-brand-icon"><Utensils size={19} aria-hidden="true" /></span><div><h1>Smart Dining</h1><p><MapPin size={12} aria-hidden="true" /> Karachi, Pakistan</p></div></Glass>
-        <Input className="map-search" value={term} onValueChange={(value) => { setTerm(value); setActiveId(null); setLimit(30); if (tab === 'cards') setTab('places'); }} placeholder="Search restaurants or areas" aria-label="Search restaurants or areas" clearable />
+        <h1 className="map-sr-only">Smart Dining Karachi</h1>
+        <Input className="map-search" size="lg" icon={<Search />} value={term} onValueChange={(value) => { setTerm(value); setActiveId(null); setLimit(30); if (tab === 'cards') setTab('places'); }} placeholder="Search restaurants or neighborhoods" aria-label="Search restaurants or neighborhoods" clearable />
         <div className="map-filters" aria-label="Place filters">{filters.map(([value, label]) => (
           <Button type="button" key={value} size="sm" variant={filter === value ? 'filled' : 'glass'} aria-pressed={filter === value} onClick={() => chooseFilter(value)}>{label}</Button>
         ))}</div>
@@ -164,7 +164,7 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
             : activeRow ? <PlacePanel row={activeRow} cards={catalog.cards} selected={selected} onClose={() => setActiveId(null)} onCards={() => chooseTab('cards')} />
               : <section aria-labelledby="map-places-title">
                 <div className="map-panel-heading"><div><h2 id="map-places-title">{heading}</h2><p className="map-secondary">{listing.length} {listing.length === 1 ? 'place' : 'places'}{filter === 'offers' && selected.length ? ' matching your cards' : ''}</p></div>
-                  {tab === 'map' && <Button size="sm" icon={<ArrowUpRight />} onClick={() => chooseTab('places')}>View list</Button>}</div>
+                  {tab === 'map' && <Button size="sm" onClick={() => chooseTab('places')}>View list</Button>}</div>
                 {listing.length ? <ul className="map-place-list">{listing.slice(0, limit).map((row) => <PlaceRow key={row.place.id} row={row} onOpen={openPlace} />)}</ul> : <p className="map-empty">{empty}</p>}
                 {listing.length > limit && <Button onClick={() => setLimit(limit + 30)}>Show more places</Button>}
               </section>}
