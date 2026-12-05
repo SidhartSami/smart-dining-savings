@@ -26,10 +26,19 @@ function placeIcon(place, offers, active, zoom) {
   });
 }
 
+function clusterIcon(count, hasOffer) {
+  return L.divIcon({
+    className: `map-pin-cluster${hasOffer ? ' has-offer' : ''}`,
+    html: String(count),
+    iconSize: [33, 33],
+  });
+}
+
 export default function MapCanvas({ spatialIndex, activeId, position, focus, onView, onPlace, onCluster, onReady }) {
   const node = useRef(null);
   const map = useRef(null);
   const layers = useRef(null);
+  const markers = useRef(new Map());
   const current = useRef(null);
   const draw = useRef(null);
   const [mapUnavailable, setMapUnavailable] = useState(false);
@@ -65,6 +74,7 @@ export default function MapCanvas({ spatialIndex, activeId, position, focus, onV
       map.current = null;
       current.current = null;
       layers.current = null;
+      markers.current.clear();
       onReady(null);
     };
   }, [onReady, onView]);
@@ -81,39 +91,69 @@ export default function MapCanvas({ spatialIndex, activeId, position, focus, onV
       const zoom = instance.getZoom();
       const cellSize = zoom < 14 ? 54 : zoom < 17 ? 42 : 34;
       const groups = groupMapRows(nearby, ({ lat, lon }) => instance.project([lat, lon], zoom), cellSize, activeId);
-      layers.current.clearLayers();
+      const visibleKeys = new Set();
       for (const group of groups) {
-        const count = group.rows.length;
-        if (count > 1) {
-          const label = `${count} places`;
-          const marker = L.marker([group.lat, group.lon], {
-            title: label,
-            icon: L.divIcon({
-              className: `map-pin-cluster${group.hasOffer ? ' has-offer' : ''}`,
-              html: String(count),
-              iconSize: [33, 33],
-            }),
-            zIndexOffset: 150,
-          }).on('click', () => {
-            const first = group.rows[0].place;
-            const overlapping = group.rows.every(({ place }) => place.lat === first.lat && place.lon === first.lon);
-            if (zoom >= instance.getMaxZoom() || overlapping) {
-              onCluster(group.rows.map(({ place }) => place.id));
-            } else {
-              instance.setView([group.lat, group.lon], Math.min(zoom + 2, instance.getMaxZoom()));
+        const { lat, lon, rows } = group;
+        const { place, offers } = rows[0];
+        const isCluster = rows.length > 1;
+        const key = isCluster ? `cluster:${zoom}:${group.key}` : place.id;
+        const active = !isCluster && place.id === activeId;
+        const largePin = zoom >= 15;
+        const label = isCluster ? `${rows.length} places` : place.name;
+        const offset = isCluster ? 150 : active ? 2000 : offers.length ? 1000 : 0;
+        const makeIcon = () => isCluster ? clusterIcon(rows.length, group.hasOffer) : placeIcon(place, offers, active, zoom);
+        visibleKeys.add(key);
+
+        const existing = markers.current.get(key);
+        if (existing) {
+          const previous = existing.group;
+          if (previous.lat !== lat || previous.lon !== lon) existing.marker.setLatLng([lat, lon]);
+          const iconChanged = isCluster
+            ? previous.rows.length !== rows.length || previous.hasOffer !== group.hasOffer
+            : previous.rows[0] !== rows[0] || existing.active !== active || existing.largePin !== largePin;
+          if (iconChanged) {
+            existing.marker.options.title = label;
+            existing.marker.setIcon(makeIcon()).setZIndexOffset(offset);
+            const element = existing.marker.getElement();
+            if (element) {
+              element.title = label;
+              element.setAttribute('aria-label', label);
             }
-          }).addTo(layers.current);
-          marker.getElement()?.setAttribute('aria-label', label);
+          }
+          existing.group = group;
+          existing.active = active;
+          existing.largePin = largePin;
           continue;
         }
-        const { place, offers } = group.rows[0];
-        const active = place.id === activeId;
-        const marker = L.marker([place.lat, place.lon], {
-          title: place.name,
-          icon: placeIcon(place, offers, active, zoom),
-          zIndexOffset: active ? 2000 : offers.length ? 1000 : 0,
-        }).on('click', () => onPlace(place.id)).addTo(layers.current);
-        marker.getElement()?.setAttribute('aria-label', place.name);
+
+        const marker = L.marker([lat, lon], {
+          title: label,
+          icon: makeIcon(),
+          zIndexOffset: offset,
+        });
+        const entry = { marker, group, active, largePin };
+        marker.on('click', () => {
+          if (!isCluster) {
+            onPlace(place.id);
+            return;
+          }
+          const currentGroup = entry.group;
+          const first = currentGroup.rows[0].place;
+          const overlapping = currentGroup.rows.every(({ place: member }) => member.lat === first.lat && member.lon === first.lon);
+          const currentZoom = instance.getZoom();
+          if (currentZoom >= instance.getMaxZoom() || overlapping) {
+            onCluster(currentGroup.rows.map(({ place: member }) => member.id));
+          } else {
+            instance.setView([currentGroup.lat, currentGroup.lon], Math.min(currentZoom + 2, instance.getMaxZoom()));
+          }
+        }).addTo(layers.current);
+        marker.getElement()?.setAttribute('aria-label', label);
+        markers.current.set(key, entry);
+      }
+      for (const [key, { marker }] of markers.current) {
+        if (visibleKeys.has(key)) continue;
+        layers.current.removeLayer(marker);
+        markers.current.delete(key);
       }
     };
     draw.current();

@@ -16,7 +16,7 @@ export function groupMapRows(rows, project, cellSize, activeId) {
     cell.lonSum += place.lon;
     cell.hasOffer ||= offers.length > 0;
   }
-  return [...cells.values()].map(({ rows: members, latSum, lonSum, hasOffer }) => ({
-    rows: members, lat: latSum / members.length, lon: lonSum / members.length, hasOffer,
+  return [...cells].map(([key, { rows: members, latSum, lonSum, hasOffer }]) => ({
+    key, rows: members, lat: latSum / members.length, lon: lonSum / members.length, hasOffer,
   }));
 }
