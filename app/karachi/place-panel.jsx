@@ -20,7 +20,7 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
         <span>{foodLabels[place.category]}{place.rating ? <> · <Star size={13} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px' }} /> {Number(place.rating).toFixed(1)}</> : null}</span>
       </div>
       <h2 id="place-title">{place.name}</h2>
-      <p className="map-secondary"><MapPin size={16} aria-hidden="true" /> {[place.address, place.area, 'Karachi'].filter(Boolean).join(', ')} · {distance.toFixed(1)} km</p>
+      <p className="map-secondary"><MapPin size={16} aria-hidden="true" /> {[place.address, place.area && !place.address?.toLowerCase().includes(place.area.toLowerCase()) ? place.area : '', 'Karachi'].filter(Boolean).join(', ')} · {distance.toFixed(1)} km</p>
       {place.cuisine && <p className="map-secondary">Cuisine · {place.cuisine.replaceAll('_', ' ').replaceAll(';', ', ')}</p>}
       {place.hours && <p className="map-secondary"><CalendarDays size={16} aria-hidden="true" /> {place.hours}</p>}
       <div className="map-place-links">
