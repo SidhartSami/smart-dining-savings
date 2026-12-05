@@ -17,7 +17,7 @@ To try a sourced offer, choose **Meezan Bank Visa Infinite Debit** and open **Mi
 
 ## Karachi data
 
-- The map catalog combines **6,654 Karachi dining branches** and **3,515 active dining and card offers** across **247 card products** scraped from [Peekaboo Guru Karachi](https://peekaboo.guru/karachi), merged with **4,725 OpenStreetMap venues** (deduplicated by name and proximity) and curated merchant/bank notices (**10,779 total places**, **1,059 with active offers**).
+- The map catalog combines **6,654 Karachi dining branches** and **3,515 active dining and card offers** across **247 card products** from Peekaboo Guru Karachi, merged with **4,725 OpenStreetMap venues** (deduplicated by name and proximity) and curated merchant/bank notices (**10,779 total places**, **1,059 with active offers**).
 - Offers are parsed from Peekaboo Guru deals, public bank notices, and restaurant offer lists. A listed rate does not establish current availability at every terminal. The app shows publication and expiry dates, discount caps, day restrictions, and source links.
 - The map uses Leaflet, MapLibre and OpenFreeMap. Its navigation and floating controls use Glisse. Geolocation requires a secure browser context such as HTTPS or localhost.
 
