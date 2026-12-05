@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Markdown from 'react-markdown';
 import {
   ArrowRight,
   ArrowUp,
@@ -581,7 +582,13 @@ export default function DiningChatbot({
                   )}
 
                   {(msg.content || !msg.pending) && (
-                    <div className="sd-msg-bubble">{msg.content || 'Checking verified offers.'}</div>
+                    <div className="sd-msg-bubble">
+                      {isUser ? msg.content : (
+                        <Markdown skipHtml disallowedElements={['img']}>
+                          {msg.content || 'Checking verified offers.'}
+                        </Markdown>
+                      )}
+                    </div>
                   )}
 
                   {msg.notice && <p className="sd-msg-notice">{msg.notice}</p>}

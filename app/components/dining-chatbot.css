@@ -291,12 +291,24 @@
 }
 
 .sd-msg--assistant .sd-msg-bubble {
+  min-width: 0;
   background: var(--white);
   color: var(--ink);
   border: 1px solid var(--hairline);
   border-bottom-left-radius: 6px;
   max-width: 100%;
+  white-space: normal;
 }
+
+.sd-msg--assistant .sd-msg-bubble > * + * { margin-top: 0.7em; }
+.sd-msg--assistant .sd-msg-bubble :is(ol, ul) { padding-inline-start: 1.5em; }
+.sd-msg--assistant .sd-msg-bubble li + li { margin-top: 0.4em; }
+.sd-msg--assistant .sd-msg-bubble a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
+.sd-msg--assistant .sd-msg-bubble :is(code, pre) { background: var(--surface); border-radius: 5px; }
+.sd-msg--assistant .sd-msg-bubble code { padding: 0.1em 0.25em; }
+.sd-msg--assistant .sd-msg-bubble pre { overflow-x: auto; padding: 0.6em; }
+.sd-msg--assistant .sd-msg-bubble pre code { padding: 0; }
+.sd-msg--assistant .sd-msg-bubble blockquote { border-inline-start: 2px solid var(--line); padding-inline-start: 0.8em; color: var(--muted); }
 
 .sd-msg-head {
   display: flex;
