@@ -1,6 +1,7 @@
 import { DM_Sans, Instrument_Sans } from 'next/font/google';
 import 'glisse/styles.css';
 import './globals.css';
+import { brandName, brandSurface } from '../src/dealicious-brand.js';
 
 const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
@@ -17,7 +18,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata = {
-  title: { default: 'Smart Dining', template: '%s · Smart Dining' },
+  title: { default: brandName, template: `%s · ${brandName}` },
   description: 'Explore Karachi dining offers tailored to your bank cards and nearby distance.',
 };
 
@@ -34,7 +35,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${instrumentSans.variable} ${dmSans.variable}`}>
+    <html lang="en" className={`${instrumentSans.variable} ${dmSans.variable}`} style={{ '--brand-surface': brandSurface }}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <main id="main">{children}</main>

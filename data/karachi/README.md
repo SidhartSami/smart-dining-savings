@@ -24,7 +24,6 @@ node scripts/peekaboo/normalize.mjs
 ```
 
 Curated reference sources:
-- [Peekaboo Guru Karachi](https://peekaboo.guru/karachi)
 - [BankIslami November 2026 newsletter](https://bankislami.com.pk/wp-content/uploads/2026/11/Discount-Newsletter-November-20-Nov-26.pdf#page=4)
 - [Mizaaj’s published card offers](https://mizaajrestaurant.com/)
 - [Mizaaj location](https://www.insidekarachi.com/listing/mizaaj-restaurant)

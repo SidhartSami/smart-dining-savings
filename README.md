@@ -1,4 +1,4 @@
-# Smart Dining & Savings
+# Dealicious
 
 A mobile-first Next.js map for discovering Karachi restaurants and matching dining offers to card products. The public map, place details, and card selector work as a guest.
 
@@ -11,13 +11,13 @@ npm ci
 npm run dev
 ```
 
-Open [Smart Dining locally](http://localhost:3000). Pan or zoom, search across Karachi, and select a pin or place row for details. Use **My cards** to filter offers. Card product IDs are stored in your browser. **Use my location** requests browser permission and centers the map when the device is in the covered area.
+Open [Dealicious locally](http://localhost:3000). Pan or zoom, search across Karachi, and select a pin or place row for details. Use **My cards** to filter offers. Card product IDs are stored in your browser. **Use my location** requests browser permission and centers the map when the device is in the covered area.
 
 To try a sourced offer, choose **Meezan Bank Visa Infinite Debit** and open **Mizaaj Restaurant** from the Offers tab. The detail view shows the restaurant’s published 30% offer and Rs. 5,000 cap. Confirm validity with the restaurant before you go.
 
 ## Karachi data
 
-- The map catalog combines **6,654 Karachi dining branches** and **3,515 active dining and card offers** across **247 card products** scraped from [Peekaboo Guru Karachi](https://peekaboo.guru/karachi), merged with **4,725 OpenStreetMap venues** (deduplicated by name and proximity) and curated merchant/bank notices (**10,779 total places**, **1,059 with active offers**).
+- The map catalog combines **6,654 Karachi dining branches** and **3,515 active dining and card offers** across **247 card products** from Peekaboo Guru Karachi, merged with **4,725 OpenStreetMap venues** (deduplicated by name and proximity) and curated merchant/bank notices (**10,779 total places**, **1,059 with active offers**).
 - Offers are parsed from Peekaboo Guru deals, public bank notices, and restaurant offer lists. A listed rate does not establish current availability at every terminal. The app shows publication and expiry dates, discount caps, day restrictions, and source links.
 - The map uses Leaflet, MapLibre and OpenFreeMap. Its navigation and floating controls use Glisse. Geolocation requires a secure browser context such as HTTPS or localhost.
 

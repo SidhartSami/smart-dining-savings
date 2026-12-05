@@ -5,6 +5,7 @@ import {
   streamAnthropicMessage,
 } from '../../../src/anthropic-client.js';
 import { getCachedCatalog, retrieveChatContext } from '../../../src/chat-retrieval.js';
+import { brandName } from '../../../src/dealicious-brand.js';
 import { today, validDay } from '../../../src/display.js';
 import { karachiCenter } from '../../../src/karachi-map.js';
 
@@ -28,7 +29,7 @@ const requestSchema = z.object({
 
 function buildSystemPrompt(contextText) {
   return [
-    'You are the Smart Dining Savings concierge for Karachi.',
+    `You are the ${brandName} dining concierge for Karachi.`,
     'Ground every restaurant name, discount percentage, cap, day restriction, card eligibility, and distance strictly in the Verified Karachi Dining Matches below.',
     'Never invent restaurants, branches, cards, or discount terms that are not in the verified context.',
     'Keep answers calm, concise, warm, scannable, and natural for spoken audio.',

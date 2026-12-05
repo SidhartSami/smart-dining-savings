@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
+import { brandName } from '../../src/dealicious-brand.js';
 import { photoForPlace } from '../../src/karachi-photos.js';
 import { useSpeech } from './use-speech.js';
 import './dining-chatbot.css';
@@ -569,7 +570,7 @@ export default function DiningChatbot({
                               : phase === 'composing'
                                 ? 'Replying'
                                 : 'Searching Karachi deals'
-                            : 'Smart Dining'}
+                            : brandName}
                         </span>
                       </span>
 

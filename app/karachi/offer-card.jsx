@@ -50,20 +50,20 @@ export function OfferCard({ offer, place, cardsById, selected }) {
             {extraCards.map((card) => <EligibleCard key={card.id} card={card} saved={selected.has(card.id)} />)}
           </ul>
         </details>}
-      </> : <p>Check the offer source for eligible card products.</p>}
+      </> : <p>Confirm eligible card products with the issuer.</p>}
     </div>}
     <div className="offer-facts">
       <span><CalendarDays size={14} aria-hidden="true" /> {offer.endsOn ? `Through ${dateLabel(offer.endsOn)}` : 'End date unpublished'}</span>
       {offer.days && <span>{offer.days}</span>}
     </div>
     {offer.terms && <p className="offer-terms">{offer.terms}</p>}
-    <div className="offer-source">
+    {(offer.source || offer.publishedOn || !offer.branchConfirmed) && <div className="offer-source">
       {(offer.publishedOn || !offer.branchConfirmed) && <p className="map-secondary">
         {offer.publishedOn && `Published ${dateLabel(offer.publishedOn)}.`}
         {offer.publishedOn && !offer.branchConfirmed && ' '}
         {!offer.branchConfirmed && 'Confirm participation with this branch.'}
       </p>}
-      <a href={offer.source} target="_blank" rel="noreferrer">{offer.sourceLabel ?? 'Bank notice'} <ArrowUpRight size={14} aria-hidden="true" /></a>
-    </div>
+      {offer.source && <a href={offer.source} target="_blank" rel="noreferrer">{offer.sourceLabel ?? 'Bank notice'} <ArrowUpRight size={14} aria-hidden="true" /></a>}
+    </div>}
   </article>;
 }

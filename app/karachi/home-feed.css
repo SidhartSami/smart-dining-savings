@@ -14,7 +14,7 @@
   gap: 20px;
 }
 
-/* Top location header (Image 2) */
+/* Top bar with Dealicious lockup + location selector (Image 2) */
 .sd-feed-topbar {
   display: flex;
   align-items: center;
@@ -22,17 +22,35 @@
   gap: 12px;
 }
 
+.sd-feed-topbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.sd-feed-brand {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+.sd-feed-brand .brand-graphic--wordmark {
+  height: 18px;
+}
+
 .sd-loc-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px 6px 4px;
+  gap: 6px;
+  padding: 5px 10px 5px 4px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
   transition: transform 140ms var(--ease-out), background-color 160ms ease;
 }
@@ -44,8 +62,8 @@
 .sd-loc-pin {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
@@ -59,6 +77,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: none;
 }
 
 .sd-circle-action {
@@ -117,9 +136,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sd-loc-trigger:hover {
-    background: var(--surface);
-  }
+  .sd-loc-trigger:hover,
   .sd-circle-action:hover,
   .sd-card-count-pill:hover {
     background: var(--surface);
@@ -418,7 +435,7 @@
   font-weight: 600;
 }
 
-/* Section Headers (Image 2 & 3) */
+/* Section Headers */
 .sd-section-head {
   display: flex;
   align-items: center;
@@ -612,7 +629,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .sd-pick-card-label {
@@ -634,6 +651,11 @@
   font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.sd-pick-credit {
+  margin-top: 2px;
+  line-height: 1.2;
 }
 
 /* Sort control */
@@ -714,7 +736,6 @@
   background: var(--ink);
 }
 
-/* Scalloped perforated left edge matching Image 1 */
 .sd-ticket-stub::before {
   content: '';
   position: absolute;
@@ -760,13 +781,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-.sd-ticket-card-pill {
-  display: inline-flex;
+.sd-ticket-card-row {
+  display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sd-ticket-card-art {
+  width: 38px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.sd-ticket-card-pill {
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sd-ticket-actions {

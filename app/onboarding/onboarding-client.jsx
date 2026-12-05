@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { brandName } from '../../src/dealicious-brand.js';
+import BrandLogo from '../components/brand-logo.jsx';
 import CardOnboarding from '../components/card-onboarding.jsx';
 
 const cardStorage = 'smart-dining.karachi.cards.v1';
@@ -34,9 +35,8 @@ export default function OnboardingClient({ cards, initialSaved = [] }) {
     <div style={{ minHeight: '100dvh', background: 'var(--paper)' }}>
       <header className="site-header">
         <div className="wrap topbar">
-          <Link href="/" className="brand">
-            <ArrowLeft size={16} strokeWidth={1.65} aria-hidden="true" />
-            Smart Dining
+          <Link href="/" className="brand-lockup" aria-label={`${brandName} home`}>
+            <BrandLogo decorative />
           </Link>
           <nav aria-label="Primary">
             <Link href="/">Nearby offers</Link>

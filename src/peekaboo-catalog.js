@@ -25,7 +25,7 @@ const remapCardId = (id) => CARD_ID_ALIASES.get(id) ?? id;
 
 export function loadPeekabooCatalog() {
   const mappedOffers = new Map();
-  for (const [id, offer] of Object.entries(peekaboo.offers)) {
+  for (const [id, { source, sourceLabel, ...offer }] of Object.entries(peekaboo.offers)) {
     mappedOffers.set(id, {
       ...offer,
       cardIds: [...new Set(offer.cardIds.map(remapCardId))],
@@ -33,7 +33,7 @@ export function loadPeekabooCatalog() {
   }
 
   const cards = peekaboo.cards.filter((card) => !CARD_ID_ALIASES.has(card.id));
-  const places = peekaboo.places.map(({ offerIds = [], ...place }) => ({
+  const places = peekaboo.places.map(({ offerIds = [], locationSource, ...place }) => ({
     ...place,
     offers: offerIds.map((id) => mappedOffers.get(id)).filter(Boolean),
   }));

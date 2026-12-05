@@ -57,6 +57,20 @@
   border: 1px solid var(--map-edge);
 }
 
+.map-brand {
+  position: absolute;
+  z-index: 5;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 8px;
+  width: 40px;
+  padding-inline: 0;
+  box-shadow: 0 2px 8px #17282130;
+}
+
+.map-brand .brand-graphic--wordmark {
+  display: none;
+}
+
 .map-top {
   position: absolute;
   z-index: 5;
@@ -930,6 +944,10 @@
 }
 
 @media (min-width: 760px) {
+  .map-brand {
+    top: 16px;
+  }
+
   .map-top {
     top: 16px;
     left: 50%;
@@ -963,5 +981,21 @@
   .map-basemap-notice {
     top: 28px;
     left: 405px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .map-brand {
+    left: 16px;
+    width: auto;
+    padding-inline: 11px;
+  }
+
+  .map-brand .brand-graphic--mark {
+    display: none;
+  }
+
+  .map-brand .brand-graphic--wordmark {
+    display: block;
   }
 }

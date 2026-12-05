@@ -102,14 +102,16 @@ h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.125rem; }
 .skip-link:focus { top: 8px; }
 .site-header { background: var(--white); border-bottom: 1px solid var(--line); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 68px; }
-.brand { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
-.brand span { display: grid; place-items: center; width: 32px; height: 32px; color: var(--lime); background: var(--deep); border-radius: 50%; }
+.brand-lockup { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding-inline: 11px; border-radius: 12px; background: var(--brand-surface); color: #fff; }
+.brand-graphic { position: relative; display: block; flex: none; overflow: hidden; }
+.brand-graphic--wordmark { width: 124px; }
+.brand-graphic--mark { width: 21px; }
+.brand-graphic img { position: absolute; max-width: none; height: auto; }
 .topbar nav { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2.3vw, 28px); font-size: .875rem; font-weight: 500; }
 .topbar nav a { white-space: nowrap; color: var(--muted); }
 #main { min-height: 70vh; }
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); margin-top: 60px; padding: 24px 0; }
 .footer-inner { display: flex; align-items: center; gap: 24px; justify-content: space-between; font-size: .88rem; }
-.footer-inner .brand { color: var(--ink); }
 .form-panel, .panel { border: 1px solid var(--line); padding: clamp(20px, 4vw, 36px); background: var(--white); border-radius: 14px; }
 .form-panel { display: grid; gap: 20px; }
 .form-grid { display: grid; gap: 15px; }
@@ -123,7 +125,7 @@ input[type=checkbox] { width: 18px; height: 18px; min-height: 0; accent-color: v
 .notice.error { color: #7a241c; background: #f9e1d9; }
 .auth-layout { display: grid; grid-template-columns: 1.1fr 1fr; margin-top: 44px; gap: 28px; }
 .auth-intro { background: var(--deep); color: var(--white); border-radius: 14px; padding: clamp(28px, 6vw, 74px); display: grid; align-content: center; gap: 20px; }
-.auth-intro svg { color: var(--lime); }
+.auth-intro .brand-graphic--wordmark { width: min(170px, 100%); }
 .auth-intro h1 { max-width: 10ch; }
 .auth-intro p { max-width: 32ch; color: #dde6da; }
 .page-section { padding-top: 38px; display: grid; gap: 24px; }

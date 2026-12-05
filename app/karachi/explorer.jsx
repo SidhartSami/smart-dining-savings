@@ -14,6 +14,7 @@ import {
   Search,
 } from 'lucide-react';
 import { Button, Glass, Input } from 'glisse';
+import { brandName } from '../../src/dealicious-brand.js';
 import { buildHomeFeed } from '../../src/home-feed.js';
 import {
   discountLabel,
@@ -28,6 +29,7 @@ import {
 } from '../../src/karachi-map.js';
 import { photoForOffer, photoForPlace } from '../../src/karachi-photos.js';
 import { mapLocationError, readMapLocation } from '../../src/map-location.js';
+import BrandLogo from '../components/brand-logo.jsx';
 import CardOnboarding from '../components/card-onboarding.jsx';
 import DiningChatbot from '../components/dining-chatbot.jsx';
 import { MapCardPanel } from './card-panel.jsx';
@@ -295,8 +297,12 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
 
       {isMapSurface && (
         <>
+          <div className="brand-lockup map-brand">
+            <BrandLogo variant="mark" decorative />
+            <BrandLogo decorative />
+          </div>
           <header className="map-top">
-            <h1 className="map-sr-only">Smart Dining Karachi</h1>
+            <h1 className="map-sr-only">{brandName} Karachi</h1>
             <Input
               className="map-search"
               size="lg"

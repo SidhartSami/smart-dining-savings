@@ -16,6 +16,9 @@ import {
 import { buildHomeFeed } from '../../src/home-feed.js';
 import { discountLabel, foodLabels } from '../../src/karachi-map.js';
 import { photoForOffer, photoForPlace } from '../../src/karachi-photos.js';
+import BrandLogo from '../components/brand-logo.jsx';
+import { CardArtwork } from './card-artwork.jsx';
+import { PhotoCredit } from './venue-photo.jsx';
 import './home-feed.css';
 
 const CATEGORY_TILES = [
@@ -52,6 +55,12 @@ export default function HomeFeed({
   const [selectedTile, setSelectedTile] = useState('all');
   const [sort, setSort] = useState('recommended');
   const [limit, setLimit] = useState(24);
+
+  const cardById = useMemo(
+    () => new Map((catalog.cards ?? []).map((card) => [card.id, card])),
+    [catalog.cards],
+  );
+  const savedCardSet = useMemo(() => new Set(savedCardIds), [savedCardIds]);
 
   const category = selectedTile === 'saved' ? 'all' : selectedTile;
   const onlySavedCards = selectedTile === 'saved' && savedCardIds.length > 0;
@@ -105,21 +114,26 @@ export default function HomeFeed({
   }
 
   return (
-    <section className="sd-feed" aria-label="Karachi dining offers">
+    <section className="sd-feed" aria-label="Dealicious Karachi dining offers">
       <div className="sd-feed-inner">
         <header className="sd-feed-topbar">
-          <button
-            type="button"
-            className="sd-loc-trigger"
-            disabled={locating}
-            onClick={onLocate}
-          >
-            <span className="sd-loc-pin" aria-hidden="true">
-              <MapPin size={16} strokeWidth={2} />
-            </span>
-            <span>{locationLabel}</span>
-            <ChevronDown size={16} strokeWidth={1.8} className="sd-loc-chevron" aria-hidden="true" />
-          </button>
+          <div className="sd-feed-topbar-left">
+            <div className="brand-lockup sd-feed-brand">
+              <BrandLogo />
+            </div>
+            <button
+              type="button"
+              className="sd-loc-trigger"
+              disabled={locating}
+              onClick={onLocate}
+            >
+              <span className="sd-loc-pin" aria-hidden="true">
+                <MapPin size={15} strokeWidth={2} />
+              </span>
+              <span>{locationLabel}</span>
+              <ChevronDown size={15} strokeWidth={1.8} className="sd-loc-chevron" aria-hidden="true" />
+            </button>
+          </div>
 
           <div className="sd-topbar-actions">
             {savedCardIds.length > 0 && (
@@ -154,7 +168,7 @@ export default function HomeFeed({
               setTerm(e.target.value);
               setLimit(24);
             }}
-            placeholder="Search restaurants, areas, or banks"
+            placeholder="Search Dealicious restaurants, areas, or banks"
             aria-label="Search nearby Karachi offers"
           />
           <button
@@ -303,6 +317,9 @@ export default function HomeFeed({
                         <span className="sd-pick-card-label">{cardCaption}</span>
                         <span className="sd-pick-price-pill">{discountLabel(bestOffer)}</span>
                       </div>
+                      <div className="sd-pick-credit">
+                        <PhotoCredit photo={photo} />
+                      </div>
                     </div>
                   </article>
                 );
@@ -331,12 +348,15 @@ export default function HomeFeed({
         {feed.items.length > 0 ? (
           <div className="sd-ticket-grid">
             {feed.items.map((item) => {
-              const { place, distance, bestOffer, matchesUserCard, matchedCardNames } = item;
+              const { place, distance, bestOffer, matchesUserCard } = item;
               const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
               const stubText = bestOffer.rate ? `${bestOffer.rate}% OFF` : 'OFFER';
-              const cardText = matchesUserCard
-                ? matchedCardNames[0] || bestOffer.issuer || 'Saved card'
-                : bestOffer.issuer || 'Bank card';
+              const eligibleCards = (bestOffer.cardIds ?? []).map((id) => cardById.get(id)).filter(Boolean);
+              const featuredCard = eligibleCards.find((card) => savedCardSet.has(card.id)) ?? eligibleCards[0];
+              const cardText = featuredCard
+                ? `${featuredCard.bank} ${featuredCard.name}`
+                : bestOffer.issuer || 'Merchant offer';
+              const extraCards = Math.max(0, eligibleCards.length - 1);
 
               return (
                 <article key={place.id} className="sd-ticket">
@@ -356,10 +376,17 @@ export default function HomeFeed({
                       {bestOffer.cap ? ` · Cap Rs. ${Number(bestOffer.cap).toLocaleString('en-PK')}` : ''}
                       {bestOffer.days ? ` · ${bestOffer.days}` : ''}
                     </p>
-                    <span className="sd-ticket-card-pill">
-                      <CreditCard size={13} strokeWidth={1.8} aria-hidden="true" />
-                      <span>{matchesUserCard ? `Your ${cardText}` : cardText}</span>
-                    </span>
+                    <div className="sd-ticket-card-row">
+                      {featuredCard ? (
+                        <CardArtwork card={featuredCard} className="sd-ticket-card-art" />
+                      ) : (
+                        <CreditCard size={13} strokeWidth={1.8} aria-hidden="true" />
+                      )}
+                      <span className="sd-ticket-card-pill">
+                        {matchesUserCard ? `Your ${cardText}` : cardText}
+                        {extraCards > 0 ? ` · +${extraCards} more` : ''}
+                      </span>
+                    </div>
 
                     <div className="sd-ticket-actions">
                       <button
