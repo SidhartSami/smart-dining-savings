@@ -8,8 +8,23 @@ To regenerate the extract, install [PyOsmium](https://osmcode.org/pyosmium/) and
 python scripts/import-karachi-osm.py pakistan-latest.osm.pbf YYYY-MM-DD
 ```
 
-Merchant locations and card terms are maintained in separate source-linked files. The public map joins them by normalized venue name. Offers without an independently located branch remain unlisted on the map.
+Merchant locations and bank/Peekaboo card terms are joined cleanly in `src/map-catalog.js` (canonical card IDs are mapped via `src/peekaboo-catalog.js`, and nearby same-name OSM duplicates are merged).
 
+## Peekaboo Guru Karachi pipeline
+
+Run these scripts sequentially to refresh the Karachi Peekaboo dataset in `data/karachi/`:
+
+```sh
+node scripts/peekaboo/scrape-meta.mjs
+node scripts/peekaboo/scrape-cards.mjs
+node scripts/peekaboo/scrape-deals.mjs
+node scripts/peekaboo/scrape-entities.mjs
+node scripts/peekaboo/scrape-branches.mjs
+node scripts/peekaboo/normalize.mjs
+```
+
+Curated reference sources:
+- [Peekaboo Guru Karachi](https://peekaboo.guru/karachi)
 - [BankIslami November 2026 newsletter](https://bankislami.com.pk/wp-content/uploads/2026/11/Discount-Newsletter-November-20-Nov-26.pdf#page=4)
 - [Mizaaj’s published card offers](https://mizaajrestaurant.com/)
 - [Mizaaj location](https://www.insidekarachi.com/listing/mizaaj-restaurant)
