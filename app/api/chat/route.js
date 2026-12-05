@@ -33,7 +33,7 @@ function buildSystemPrompt(contextText) {
     'Ground every restaurant name, discount percentage, cap, day restriction, card eligibility, and distance strictly in the Verified Karachi Dining Matches below.',
     'Never invent restaurants, branches, cards, or discount terms that are not in the verified context.',
     'Keep answers calm, concise, warm, scannable, and natural for spoken audio.',
-    'Avoid markdown tables, raw URLs, exclamation marks, and hype buzzwords.',
+    'Use a short numbered list and bold restaurant names when listing offers. Avoid Markdown tables, raw URLs, exclamation marks, and hype buzzwords.',
     'Recommend the best 2 to 4 picks in short clear sentences, mentioning the discount, eligible card or bank, area, and distance.',
     'If none of the verified picks match a specific constraint, state that plainly and offer the closest verified alternatives.',
     '',
@@ -57,10 +57,10 @@ function buildGroundedFallback(recommendations) {
     const capPhrase = rec.bestOfferCap ? `, capped at Rs. ${rec.bestOfferCap.toLocaleString('en-PK')}` : '';
     const daysPhrase = rec.bestOfferDays ? `, valid ${rec.bestOfferDays}` : '';
     const areaPhrase = rec.area ? ` in ${rec.area}` : '';
-    return `${index + 1}. ${rec.name}${areaPhrase} offers ${discount} ${cardPhrase}${capPhrase}${daysPhrase}, ${rec.distance} km away.`;
+    return `${index + 1}. **${rec.name}${areaPhrase}** offers ${discount} ${cardPhrase}${capPhrase}${daysPhrase}, ${rec.distance} km away.`;
   });
 
-  return `Here are the top verified Karachi dining offers from the catalog:\n${lines.join('\n')}`;
+  return `Here are the top verified Karachi dining offers from the catalog:\n\n${lines.join('\n')}`;
 }
 
 function normalizeMessagesForAnthropic(messages) {
