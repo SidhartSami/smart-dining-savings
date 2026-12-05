@@ -36,10 +36,6 @@
   background: var(--ink);
 }
 
-.sd-feed-brand .brand-graphic--wordmark {
-  height: 18px;
-}
-
 .sd-loc-trigger {
   display: inline-flex;
   align-items: center;
