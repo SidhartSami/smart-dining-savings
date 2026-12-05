@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inBounds, karachiBounds } from '../src/karachi-map.js';
+import { inBounds, karachiBounds, unpackMapCatalog } from '../src/karachi-map.js';
+import { assembleMapCatalog, packMapCatalog } from '../src/map-catalog.js';
 import { CARD_ID_ALIASES, loadPeekabooCatalog } from '../src/peekaboo-catalog.js';
 
 const catalog = loadPeekabooCatalog();
@@ -29,4 +30,14 @@ test('Kababjees branches preserve branch-level Peekaboo offers and details', () 
   assert.ok(doDarya.offers.length >= 50);
   assert.ok(doDarya.address.includes('Do Darya'));
   assert.ok(doDarya.hours);
+});
+
+test('packed catalog round-trips all places and offers cleanly', () => {
+  const full = assembleMapCatalog();
+  const packed = packMapCatalog(full);
+  const unpacked = unpackMapCatalog(packed);
+  assert.equal(unpacked.places.length, full.places.length);
+  assert.equal(unpacked.cards.length, full.cards.length);
+  const doDarya = unpacked.places.find((p) => p.name === 'Kababjees' && p.area === 'Do Darya');
+  assert.ok(doDarya.offers.length >= 50);
 });

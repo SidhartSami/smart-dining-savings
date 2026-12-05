@@ -1,9 +1,9 @@
 import KarachiExplorer from './karachi/explorer.jsx';
 import './karachi/explorer.css';
 import { today } from '../src/display.js';
-import { assembleMapCatalog } from '../src/map-catalog.js';
+import { packMapCatalog } from '../src/map-catalog.js';
 
-const catalog = assembleMapCatalog();
+const catalog = packMapCatalog();
 
 export default async function Home({ searchParams }) {
   const { tab } = await searchParams;

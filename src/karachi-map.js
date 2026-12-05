@@ -54,3 +54,14 @@ export function mapResults(places, { term, filter, date, selected, center }) {
 export function discountLabel(offer) {
   return offer.rate ? `${offer.upTo ? 'Up to ' : ''}${offer.rate}% off` : offer.label;
 }
+
+export function unpackMapCatalog(catalog) {
+  if (!catalog?.offersById) return catalog;
+  return {
+    cards: catalog.cards,
+    places: catalog.places.map(({ offerIds, offers, ...place }) => ({
+      ...place,
+      offers: offers ?? (offerIds ?? []).map((id) => catalog.offersById[id]).filter(Boolean),
+    })),
+  };
+}

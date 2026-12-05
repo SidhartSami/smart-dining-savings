@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Coffee, CreditCard, Crosshair, List, Map as MapIcon, MapPin, Minus, Plus, Tag, Utensils } from 'lucide-react';
 import { Button, Glass, Input, TabBar } from 'glisse';
-import { discountLabel, distanceKm, foodLabels, inBounds, karachiBounds, karachiCenter, mapResults, matchingOffers } from '../../src/karachi-map.js';
+import { discountLabel, distanceKm, foodLabels, inBounds, karachiBounds, karachiCenter, mapResults, matchingOffers, unpackMapCatalog } from '../../src/karachi-map.js';
 import { MapCardPanel } from './card-panel.jsx';
 import { PlacePanel } from './place-panel.jsx';
 
@@ -48,7 +48,8 @@ function PlaceRow({ row, onOpen }) {
   );
 }
 
-export default function KarachiExplorer({ catalog, date, startTab = 'map' }) {
+export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 'map' }) {
+  const catalog = useMemo(() => unpackMapCatalog(rawCatalog), [rawCatalog]);
   const [tab, setTab] = useState(startTab);
   const [term, setTerm] = useState('');
   const [filter, setFilter] = useState(startTab === 'offers' ? 'offers' : 'all');

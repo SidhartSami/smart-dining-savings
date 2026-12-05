@@ -82,3 +82,17 @@ export function assembleMapCatalog(places, offers) {
 
   return { cards, places: [...pkbPlaces, ...extraPlaces] };
 }
+
+export function packMapCatalog(catalog = assembleMapCatalog()) {
+  const offersById = {};
+  const places = catalog.places.map(({ offers, ...place }) => {
+    if (!offers?.length) return place;
+    const offerIds = [];
+    for (const offer of offers) {
+      offersById[offer.id] = offer;
+      offerIds.push(offer.id);
+    }
+    return { ...place, offerIds };
+  });
+  return { cards: catalog.cards, offersById, places };
+}
