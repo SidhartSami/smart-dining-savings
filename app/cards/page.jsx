@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { CreditCard } from 'lucide-react';
 import { catalogOptions, loadCatalog } from '../../src/catalog.js';
 import { currentAccount } from '../../src/session.js';
@@ -8,6 +9,7 @@ export const metadata = { title: 'My Cards' };
 
 export default async function CardsPage({ searchParams }) {
   const [account, { notice }] = await Promise.all([currentAccount(), searchParams]);
+  if (!account) redirect('/?tab=cards');
   if (account?.role !== 'diner') {
     return <section className="wrap page-section"><div className="page-heading"><h1>My Cards</h1><p>Save the card products you use to see matching offers as you browse.</p></div><Link href={account ? '/deals' : '/account'} className="button">{account ? 'Compare offers as a guest' : 'Sign in to save cards'}</Link><Link href="/deals" className="text-link">Try Best Deals</Link></section>;
   }
