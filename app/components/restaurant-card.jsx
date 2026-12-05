@@ -13,7 +13,7 @@ export function RestaurantPhoto({ restaurant, className = '' }) {
 }
 
 export default function RestaurantCard({ item }) {
-  const { restaurant, deals, liveOffers } = item;
+  const { restaurant, deals, liveOffers, estimatedTotal } = item;
   const topRate = Math.max(0, ...liveOffers.map((offer) => offer.discountBps / 100));
   return (
     <article className="restaurant-card">
@@ -29,7 +29,7 @@ export default function RestaurantCard({ item }) {
         <h3><Link href={`/restaurants/${restaurant.id}`}>{restaurant.name}</Link></h3>
         <p>{restaurant.description}</p>
         <div className="restaurant-bottom">
-          <span>{deals[0] ? `Save ${money(deals[0].estimatedSavings)} with your card` : `Est. ${money(restaurant.price)} before charges`}</span>
+          <span>{deals[0] ? `Save ${money(deals[0].estimatedSavings)} with your card` : `Est. ${money(estimatedTotal)} per diner`}</span>
           <Link href={`/restaurants/${restaurant.id}`} aria-label={`View ${restaurant.name}`}><ArrowUpRight size={17} /></Link>
         </div>
       </div>

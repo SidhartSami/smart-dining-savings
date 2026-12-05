@@ -24,7 +24,7 @@ export default async function RestaurantPage({ params }) {
         <span className="pill">{restaurant.cuisine}{restaurant.demo ? ' · Demo' : ''}</span>
         <div className="page-heading"><h1>{restaurant.name}</h1><p><MapPin size={17} aria-hidden="true" /> {restaurant.area}, {restaurant.city}</p></div>
         <p>{restaurant.description}</p>
-        <p className="subtle">Typical subtotal {money(restaurant.price)} · Service {restaurant.serviceChargeBps / 100}% · Tax {restaurant.taxBps / 100}%</p>
+        <p className="subtle">Typical subtotal {money(restaurant.price)} per diner · Service {restaurant.serviceChargeBps / 100}% · Tax {restaurant.taxBps / 100}%</p>
         <div className="actions">
           <Link className="button" href={`/deals?restaurant=${id}&bill=${restaurant.price / 100}`}><Calculator size={17} aria-hidden="true" /> Estimate my bill</Link>
           {account?.role === 'diner' ? <form action={setFavorite}><input type="hidden" name="restaurant" value={id} /><input type="hidden" name="saved" value={saved ? '1' : '0'} /><button className="button outline" type="submit"><Heart size={17} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />{saved ? 'Remove favorite' : 'Save favorite'}</button></form> : !account && <Link className="button outline" href="/account"><Heart size={17} aria-hidden="true" /> Sign in to save</Link>}

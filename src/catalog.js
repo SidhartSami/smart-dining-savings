@@ -1,5 +1,5 @@
 import { rows } from './db.js';
-import { compareDeals } from './deals.js';
+import { compareDeals, payable } from './deals.js';
 import { today } from './display.js';
 
 export async function loadCatalog(accountId = null, date = today()) {
@@ -18,8 +18,10 @@ export async function loadCatalog(accountId = null, date = today()) {
     accountId ? rows('SELECT city,cuisine FROM preferences WHERE account_id = $1', [accountId]) : [],
     accountId ? rows('SELECT restaurant_id FROM favorites WHERE account_id = $1', [accountId]) : [],
   ]);
+  const activeCardIds = new Set(cards.map(({ id }) => id));
   const byRestaurant = new Map();
   for (const offer of offers) {
+    if (!activeCardIds.has(offer.cardProductId)) continue;
     const list = byRestaurant.get(offer.branchId) ?? [];
     list.push(offer);
     byRestaurant.set(offer.branchId, list);
@@ -49,17 +51,20 @@ export function diningResults(catalog, filters) {
       (!area || restaurant.area.toLowerCase() === area.toLowerCase()) &&
       (!cuisine || restaurant.cuisine.toLowerCase() === cuisine.toLowerCase()))
     .map((restaurant) => {
+      const estimatedSubtotal = subtotal ?? restaurant.price * partySize;
       const deals = compareDeals({
         branch: restaurant, offers: restaurant.offers, cardProductIds,
-        subtotal: subtotal ?? restaurant.price * partySize, diningDate: date,
+        subtotal: estimatedSubtotal, diningDate: date,
       }).filter((deal) => budget === undefined || deal.estimatedTotal <= budget);
+      const estimatedTotal = deals[0]?.estimatedTotal ?? payable(estimatedSubtotal, restaurant);
       const liveOffers = restaurant.offers.filter((offer) =>
         offer.startsOn <= date && offer.endsOn >= date && offer.weekdays.includes(weekday));
       const preferenceScore = Number(restaurant.city === catalog.preferences?.city) * 2 +
         Number(restaurant.cuisine === catalog.preferences?.cuisine);
-      return { restaurant, deals, liveOffers, preferenceScore };
+      return { restaurant, deals, liveOffers, preferenceScore, estimatedTotal };
     })
-    .filter(({ deals }) => (!onlyDeals && budget === undefined) || deals.length > 0)
+    .filter(({ deals, estimatedTotal }) =>
+      onlyDeals ? deals.length > 0 : budget === undefined || estimatedTotal <= budget)
     .sort((a, b) =>
       (onlyDeals ? 0 : b.preferenceScore - a.preferenceScore) ||
       (b.deals[0]?.estimatedSavings ?? 0) - (a.deals[0]?.estimatedSavings ?? 0) ||

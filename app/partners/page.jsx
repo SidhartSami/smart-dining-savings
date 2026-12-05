@@ -28,7 +28,7 @@ function RestaurantForm({ restaurant }) {
       <label>City<input name="city" defaultValue={restaurant?.city} minLength={2} maxLength={90} required /></label>
       <label>Neighborhood<input name="area" defaultValue={restaurant?.area} minLength={2} maxLength={90} required /></label>
       <label>Cuisine<input name="cuisine" defaultValue={restaurant?.cuisine} minLength={2} maxLength={90} required /></label>
-      <label>Typical subtotal (Rs.)<input name="price" {...currency} min=".01" defaultValue={restaurant ? restaurant.price / 100 : ''} required /></label>
+      <label>Typical subtotal per diner (Rs.)<input name="price" {...currency} min=".01" defaultValue={restaurant ? restaurant.price / 100 : ''} required /></label>
       <label>Service charge (%)<input name="service" {...percent} defaultValue={(restaurant?.service_bps ?? 0) / 100} /></label>
       <label>Tax (%)<input name="tax" {...percent} defaultValue={(restaurant?.tax_bps ?? 0) / 100} /></label>
       <label className="full">Description<textarea name="description" rows={3} defaultValue={restaurant?.description} minLength={12} maxLength={700} required /></label>
