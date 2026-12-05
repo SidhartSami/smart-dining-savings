@@ -32,7 +32,7 @@ async function connect() {
     if (process.env.DINING_DATA_DIR === 'memory://') {
       db = await PGlite.create('memory://');
     } else {
-      const directory = path.resolve(process.env.DINING_DATA_DIR || '.data');
+      const directory = path.resolve(/* turbopackIgnore: true */ process.env.DINING_DATA_DIR || '.data');
       await mkdir(directory, { recursive: true });
       db = await PGlite.create(path.join(directory, 'postgres'));
     }
