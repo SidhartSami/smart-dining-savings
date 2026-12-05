@@ -81,6 +81,7 @@ export default function KarachiExplorer({ catalog, date, startTab = 'map' }) {
   const openPlace = useCallback((id) => {
     const place = places.get(id);
     if (!place) return;
+    setTab((previous) => previous === 'cards' ? 'map' : previous);
     setActiveId(id);
     setFocus({ lat: place.lat, lon: place.lon });
     panel.current?.scrollTo({ top: 0 });
