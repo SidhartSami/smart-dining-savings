@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
 import { brandName } from '../../src/dealicious-brand.js';
+import { photoForPlace } from '../../src/karachi-photos.js';
 import { useSpeech } from './use-speech.js';
 import './dining-chatbot.css';
 
@@ -78,6 +79,8 @@ export default function DiningChatbot({
   inShell = false,
   initialPrompt = '',
   onConsumeInitialPrompt,
+  autoStartVoice = false,
+  onConsumeAutoStartVoice,
   onOpenPlace,
   onOpenCards,
 }) {
@@ -313,6 +316,22 @@ export default function DiningChatbot({
     onConsumeInitialPrompt?.();
     sendMessage(prompt);
   }, [initialPrompt, phase, onConsumeInitialPrompt, sendMessage]);
+
+  useEffect(() => {
+    if (!autoStartVoice || phase !== 'idle' || speech.listening) return;
+    onConsumeAutoStartVoice?.();
+    if (speech.sttSupported) {
+      speech.startListening({
+        onTranscript: (text) => setInput(text),
+        onFinal: (finalText) => {
+          setInput(finalText);
+          sendMessage(finalText, { fromVoice: true });
+        },
+      });
+    } else {
+      textareaRef.current?.focus();
+    }
+  }, [autoStartVoice, phase, speech, onConsumeAutoStartVoice, sendMessage]);
 
   function handleStopStream() {
     abortRef.current?.abort();
@@ -597,47 +616,53 @@ export default function DiningChatbot({
                     <div className="sd-rec-grid">
                       {msg.recommendations.slice(0, 4).map((rec) => {
                         const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${rec.lat},${rec.lon}`;
+                        const photo = photoForPlace(rec);
                         return (
                           <div className="sd-rec-card" key={rec.id}>
-                            <div className="sd-rec-top">
-                              <span className="sd-rec-name">{rec.name}</span>
-                              {rec.bestDiscount ? (
-                                <span className="sd-rec-rate">{rec.bestDiscount}% off</span>
+                            <div className="sd-rec-thumb" aria-hidden="true">
+                              <img src={photo.src} alt="" loading="lazy" />
+                            </div>
+                            <div className="sd-rec-content">
+                              <div className="sd-rec-top">
+                                <span className="sd-rec-name">{rec.name}</span>
+                                {rec.bestDiscount ? (
+                                  <span className="sd-rec-rate">{rec.bestDiscount}% off</span>
+                                ) : null}
+                              </div>
+                              <div className="sd-rec-meta">
+                                {Number(rec.distance).toFixed(1)} km
+                                {rec.area ? ` · ${rec.area}` : ''}
+                                {rec.bestOfferCap ? ` · Cap Rs. ${Number(rec.bestOfferCap).toLocaleString('en-PK')}` : ''}
+                              </div>
+                              {rec.matchesUserCard && rec.matchedCardNames?.[0] ? (
+                                <span className="sd-rec-card-match">
+                                  <CreditCard size={13} strokeWidth={1.8} aria-hidden="true" />
+                                  <span>{rec.matchedCardNames[0]}</span>
+                                </span>
+                              ) : rec.bestOfferIssuer ? (
+                                <div className="sd-rec-meta">{rec.bestOfferIssuer}</div>
                               ) : null}
-                            </div>
-                            <div className="sd-rec-meta">
-                              {Number(rec.distance).toFixed(1)} km
-                              {rec.area ? ` · ${rec.area}` : ''}
-                              {rec.bestOfferCap ? ` · Cap Rs. ${Number(rec.bestOfferCap).toLocaleString('en-PK')}` : ''}
-                            </div>
-                            {rec.matchesUserCard && rec.matchedCardNames?.[0] ? (
-                              <span className="sd-rec-card-match">
-                                <CreditCard size={14} strokeWidth={1.65} aria-hidden="true" />
-                                <span>{rec.matchedCardNames[0]}</span>
-                              </span>
-                            ) : rec.bestOfferIssuer ? (
-                              <div className="sd-rec-meta">{rec.bestOfferIssuer}</div>
-                            ) : null}
-                            <div className="sd-rec-links">
-                              {onOpenPlace && (
-                                <button
-                                  type="button"
+                              <div className="sd-rec-links">
+                                {onOpenPlace && (
+                                  <button
+                                    type="button"
+                                    className="sd-rec-action"
+                                    onClick={() => onOpenPlace(rec.id)}
+                                  >
+                                    <MapPin size={13} strokeWidth={1.8} aria-hidden="true" />
+                                    <span>Details</span>
+                                  </button>
+                                )}
+                                <a
                                   className="sd-rec-action"
-                                  onClick={() => onOpenPlace(rec.id)}
+                                  href={directionsUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
                                 >
-                                  <MapPin size={14} strokeWidth={1.65} aria-hidden="true" />
-                                  <span>Details</span>
-                                </button>
-                              )}
-                              <a
-                                className="sd-rec-action"
-                                href={directionsUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                <Navigation size={14} strokeWidth={1.65} aria-hidden="true" />
-                                <span>Directions</span>
-                              </a>
+                                  <Navigation size={13} strokeWidth={1.8} aria-hidden="true" />
+                                  <span>Directions</span>
+                                </a>
+                              </div>
                             </div>
                           </div>
                         );

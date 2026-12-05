@@ -3,8 +3,8 @@
   position: relative;
   place-items: center;
   overflow: hidden;
-  background: var(--mint);
-  color: var(--green);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .venue-photo img {
@@ -20,20 +20,20 @@
 }
 
 .venue-photo-thumb {
-  width: 48px;
-  height: 41px;
-  border-radius: 8px;
+  width: 50px;
+  height: 44px;
+  border-radius: 10px;
 }
 
 .venue-photo-hero {
   width: 100%;
-  height: clamp(112px, 22vh, 195px);
-  border-radius: 14px;
+  height: clamp(132px, 24vh, 210px);
+  border-radius: 18px;
 }
 
 .venue-photo-offer {
-  height: 112px;
-  border-radius: 10px;
+  height: 118px;
+  border-radius: 12px;
 }
 
 .venue-photo-figure {

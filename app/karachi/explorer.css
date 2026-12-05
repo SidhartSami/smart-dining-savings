@@ -1,12 +1,12 @@
 .karachi-explorer {
-  --map-ink: #172821;
-  --map-muted: #59645b;
-  --map-accent: #174133;
-  --map-edge: rgba(23, 40, 33, 0.1);
+  --map-ink: #141414;
+  --map-muted: #66635e;
+  --map-accent: #ff541c;
+  --map-edge: rgba(20, 20, 20, 0.08);
   --lg-fill: var(--map-accent);
-  --map-bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+  --map-bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
   --sheet-height: clamp(220px, 30%, 340px);
-  --sheet-controls: calc(var(--map-bottom) + 64px);
+  --sheet-controls: calc(var(--map-bottom) + 68px);
   position: relative;
   isolation: isolate;
   height: 100dvh;
@@ -25,7 +25,7 @@
 }
 
 .karachi-map-canvas {
-  background: #e7ede8;
+  background: #eceae3;
 }
 
 .karachi-view-layer {
@@ -52,8 +52,9 @@
   max-width: calc(100% - 78px);
   padding: 6px 10px;
   font-size: 0.75rem;
-  background: #fcfbf3;
-  border-radius: 8px;
+  background: var(--white);
+  border-radius: 10px;
+  border: 1px solid var(--map-edge);
 }
 
 .map-brand {
@@ -158,20 +159,25 @@
 }
 
 .map-panel {
-  --lg-glass: #fffef9eb;
+  --lg-glass: rgba(250, 248, 245, 0.96);
   position: absolute;
   z-index: 4;
   inset: auto 0 0;
   height: var(--sheet-height);
-  border-radius: 24px 24px 0 0;
+  border-radius: 26px 26px 0 0;
   padding-bottom: var(--sheet-controls);
+  box-shadow: 0 -8px 32px rgba(20, 20, 20, 0.08);
 }
 
 .show-places,
 .show-offers,
 .show-cards,
 .show-detail {
-  --sheet-height: min(68%, calc(100% - 112px));
+  --sheet-height: min(74%, calc(100% - 96px));
+}
+
+.show-cards {
+  --sheet-height: min(88%, calc(100% - 64px));
 }
 
 .map-browse {
@@ -232,7 +238,7 @@
 
 .map-place-list {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 0 0 8px;
   padding: 0;
   list-style: none;
@@ -240,17 +246,18 @@
 
 .map-place-row {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) minmax(0, auto);
+  grid-template-columns: 50px minmax(0, 1fr) minmax(0, auto);
   align-items: center;
   width: 100%;
-  gap: 10px;
+  gap: 12px;
   background: var(--white);
   border: 1px solid var(--map-edge);
   color: inherit;
-  padding: 8px 10px;
+  padding: 9px 12px;
   text-align: left;
-  border-radius: 12px;
-  transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  transition: transform 140ms var(--ease-out), border-color 160ms ease;
 }
 
 .map-place-row:active {
@@ -259,8 +266,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .map-place-row:hover {
-    background: var(--surface);
-    border-color: rgba(23, 65, 51, 0.22);
+    border-color: rgba(255, 84, 28, 0.3);
   }
 }
 
@@ -274,7 +280,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-display);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -289,29 +295,30 @@
   max-width: min(135px, 30vw);
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--deep);
-  background: var(--mint);
-  border-radius: 8px;
+  color: var(--white);
+  background: var(--ink);
+  border-radius: 999px;
   font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 4px 8px;
+  padding: 5px 10px;
   white-space: nowrap;
 }
 
 .map-empty {
   color: var(--map-muted);
-  background: var(--surface);
-  border: 1px dashed rgba(23, 40, 33, 0.18);
-  padding: 12px;
-  border-radius: 12px;
+  background: var(--white);
+  border: 1px dashed rgba(20, 20, 20, 0.16);
+  padding: 14px;
+  border-radius: 14px;
   font-size: 0.875rem;
 }
 
+/* Floating Pill Bottom Navigation Dock (Image 2) */
 .map-bottom {
   position: absolute;
-  z-index: 12;
+  z-index: 14;
   inset-inline: 12px;
   bottom: var(--map-bottom);
   display: flex;
@@ -319,10 +326,57 @@
   pointer-events: none;
 }
 
-.map-bottom > .lg-tab-bar[data-icons] {
-  --lg-tab-width: clamp(64px, calc((100vw - 36px) / 4), 86px);
+.sd-pill-dock {
   pointer-events: auto;
-  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(20, 20, 20, 0.08);
+  box-shadow: 0 10px 30px rgba(20, 20, 20, 0.12);
+}
+
+.sd-dock-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  min-width: 46px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: transform 140ms var(--ease-out), background-color 180ms ease, color 180ms ease;
+}
+
+.sd-dock-item:active {
+  transform: scale(0.94);
+}
+
+.sd-dock-item--active {
+  padding: 0 18px;
+  background: var(--accent);
+  color: var(--white);
+  box-shadow: 0 4px 14px rgba(255, 84, 28, 0.32);
+}
+
+.sd-dock-label {
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sd-dock-item:not(.sd-dock-item--active):hover {
+    background: var(--surface);
+  }
 }
 
 .map-credits {
@@ -330,9 +384,9 @@
   z-index: 6;
   inset: auto 10px calc(var(--sheet-height) + 4px) auto;
   padding: 2px 6px;
-  background: #fffefaee;
-  border-radius: 4px;
-  color: #3e4741;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 6px;
+  color: #4f4c47;
   font-size: 0.65rem;
 }
 
@@ -345,7 +399,7 @@
 .map-place-detail,
 .map-card-panel {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
 .map-place-detail > button,
@@ -366,10 +420,10 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--green);
+  color: var(--accent);
   font-family: var(--font-display);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .map-offers {
@@ -385,8 +439,9 @@
   gap: 10px;
   padding: 14px;
   background: var(--white);
-  border-radius: 14px;
+  border-radius: 18px;
   border: 1px solid var(--map-edge);
+  box-shadow: var(--shadow-soft);
   font-size: 0.875rem;
 }
 
@@ -411,7 +466,7 @@
 }
 
 .offer-issuer svg {
-  color: var(--green);
+  color: var(--accent);
 }
 
 .offer-status {
@@ -419,19 +474,19 @@
   align-items: center;
   gap: 4px;
   width: fit-content;
-  padding: 4px 8px;
-  border-radius: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
   background: var(--surface);
   color: var(--muted);
   font-family: var(--font-display);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25;
 }
 
 .offer-status.is-saved {
-  background: var(--mint);
-  color: var(--deep);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .offer-value {
@@ -443,9 +498,9 @@
 
 .offer-value h4 {
   margin: 0;
-  color: var(--deep);
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
@@ -461,7 +516,7 @@
   display: grid;
   gap: 6px;
   padding: 10px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--paper);
 }
 
@@ -514,10 +569,10 @@
 .offer-extra-cards summary {
   padding-block: 4px;
   cursor: pointer;
-  color: var(--green);
+  color: var(--accent);
   font-family: var(--font-display);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .offer-extra-cards[open] ul {
@@ -534,8 +589,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border-radius: 8px;
-  padding: 4px 8px;
+  border-radius: 999px;
+  padding: 4px 10px;
   background: var(--surface);
   color: var(--muted);
   font-size: 0.75rem;
@@ -559,34 +614,113 @@
   justify-self: start;
 }
 
-.map-card-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+/* Rewards & Wallet Tier Summary Card (Image 3) */
+.sd-wallet-hero {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #fff4eb 0%, #f6edfd 55%, #eef2ff 100%);
+  border: 1px solid rgba(20, 20, 20, 0.06);
 }
 
-.map-card-title span {
-  border-radius: 8px;
-  background: var(--mint);
-  color: var(--deep);
-  padding: 4px 10px;
+.sd-wallet-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sd-wallet-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #6b21a8;
+  line-height: 1.1;
+}
+
+.sd-wallet-tier {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #7c3aed;
+}
+
+.sd-wallet-progress {
+  display: grid;
+  gap: 8px;
+}
+
+.sd-wallet-track {
+  height: 26px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(20, 20, 20, 0.08);
+  display: flex;
+  align-items: center;
+}
+
+.sd-wallet-fill {
+  height: 100%;
+  min-width: 68px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
   font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  transition: width 260ms var(--ease-out);
 }
 
-.map-card-scan-cta {
+.sd-wallet-milestones {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  padding-inline: 4px;
+}
+
+.sd-wallet-summary {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  gap: 10px;
+}
+
+.sd-wallet-summary > div {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--paper);
-  border: 1px solid var(--map-edge);
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.sd-wallet-summary dt {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.sd-wallet-summary dd {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .map-card-options,
@@ -613,13 +747,14 @@
 .map-card-entry {
   border: 1px solid var(--map-edge);
   background: var(--white);
-  border-radius: 12px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .map-card-entry:has(input:checked) {
-  background: #f1f6ef;
-  border-color: rgba(23, 65, 51, 0.34);
+  background: var(--accent-soft);
+  border-color: rgba(255, 84, 28, 0.38);
 }
 
 .map-card-choice {
@@ -627,7 +762,7 @@
   grid-template-columns: 76px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 10px;
+  padding: 10px 12px;
   cursor: pointer;
 }
 
@@ -640,7 +775,7 @@
 .map-card-name strong {
   font-family: var(--font-display);
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -649,11 +784,11 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  margin: 0 10px 8px 96px;
+  margin: 0 12px 10px 98px;
   font-family: var(--font-display);
   font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--green);
+  font-weight: 600;
+  color: var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -671,7 +806,7 @@
 }
 
 .karachi-pin {
-  color: #4f5953;
+  color: #54514c;
   font: 600 11px/1 var(--font-display);
 }
 
@@ -679,23 +814,23 @@
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 2px 2px rgba(14, 28, 22, 0.28));
+  filter: drop-shadow(0 2px 3px rgba(20, 20, 20, 0.28));
 }
 
 .karachi-pin.cafe {
-  color: #7c512d;
+  color: #8a5328;
 }
 
 .karachi-pin.fast-food {
-  color: #8f4934;
+  color: #c2411c;
 }
 
 .karachi-pin.deal {
-  color: #174133;
+  color: #ff541c;
 }
 
 .karachi-pin.active {
-  color: #0e3227;
+  color: #141414;
 }
 
 .map-pin-rate {
@@ -704,7 +839,7 @@
   left: 50%;
   transform: translateX(-50%);
   color: #fff;
-  background: #174133;
+  background: #141414;
   border: 1.5px solid #fff;
   border-radius: 99px;
   padding: 2px 5px;
@@ -718,16 +853,16 @@
   place-items: center;
   border-radius: 50%;
   border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(14, 28, 22, 0.24);
-  color: #172821;
-  background: #edf0ea;
+  box-shadow: 0 2px 8px rgba(20, 20, 20, 0.24);
+  color: #141414;
+  background: #ffffff;
   font: 600 11px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 
 .karachi-map-canvas .map-pin-cluster.has-offer {
   color: #fff;
-  background: #174133;
+  background: #ff541c;
 }
 
 @media (min-width: 760px) {
@@ -748,7 +883,7 @@
     right: 66px;
   }
   .map-panel {
-    width: min(660px, calc(100% - 40px));
+    width: min(680px, calc(100% - 40px));
     margin-inline: auto;
   }
   .map-panel-heading,

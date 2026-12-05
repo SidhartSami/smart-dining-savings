@@ -2,34 +2,37 @@
 
 import { useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Camera,
+  ChevronDown,
   CreditCard,
-  Crosshair,
   MapPin,
   MessageSquare,
+  Mic,
   Navigation,
   Search,
   Star,
 } from 'lucide-react';
 import { buildHomeFeed } from '../../src/home-feed.js';
 import { discountLabel, foodLabels } from '../../src/karachi-map.js';
-import { photoForPlace } from '../../src/karachi-photos.js';
+import { photoForOffer, photoForPlace } from '../../src/karachi-photos.js';
 import BrandLogo from '../components/brand-logo.jsx';
 import { CardArtwork } from './card-artwork.jsx';
-import { PhotoCredit, VenuePhoto } from './venue-photo.jsx';
+import { PhotoCredit } from './venue-photo.jsx';
 import './home-feed.css';
 
-const CATEGORIES = [
-  ['all', 'All dining'],
-  ['restaurant', 'Restaurants'],
-  ['cafe', 'Cafes'],
-  ['fast_food', 'Fast food'],
+const CATEGORY_TILES = [
+  { value: 'all', label: 'All', photo: '/dining/pakistani.jpg' },
+  { value: 'saved', label: 'My cards', icon: 'card' },
+  { value: 'restaurant', label: 'Dining', photo: '/karachi-photos/karachi-biryani.webp' },
+  { value: 'cafe', label: 'Cafes', photo: '/karachi-photos/coffee.jpg' },
+  { value: 'fast_food', label: 'Fast food', photo: '/karachi-photos/burger.jpg' },
 ];
 
 const SORTS = [
   ['recommended', 'Recommended'],
   ['nearest', 'Nearest'],
-  ['discount', 'Biggest off'],
+  ['discount', 'Top off'],
 ];
 
 export default function HomeFeed({
@@ -43,25 +46,24 @@ export default function HomeFeed({
   onLocate,
   onOpenScan,
   onOpenCards,
+  onOpenMap,
   onOpenPlace,
   onAskPlace,
+  onVoiceSearch,
 }) {
   const [term, setTerm] = useState('');
-  const [category, setCategory] = useState('all');
+  const [selectedTile, setSelectedTile] = useState('all');
   const [sort, setSort] = useState('recommended');
-  const [onlySavedCards, setOnlySavedCards] = useState(false);
   const [limit, setLimit] = useState(24);
 
   const cardById = useMemo(
     () => new Map((catalog.cards ?? []).map((card) => [card.id, card])),
     [catalog.cards],
   );
-
-  const savedCardObjects = useMemo(
-    () => savedCardIds.map((id) => cardById.get(id)).filter(Boolean),
-    [savedCardIds, cardById],
-  );
   const savedCardSet = useMemo(() => new Set(savedCardIds), [savedCardIds]);
+
+  const category = selectedTile === 'saved' ? 'all' : selectedTile;
+  const onlySavedCards = selectedTile === 'saved' && savedCardIds.length > 0;
 
   const feed = useMemo(
     () =>
@@ -73,44 +75,111 @@ export default function HomeFeed({
         term,
         sort,
         limit,
-        onlySavedCards: onlySavedCards && savedCardIds.length > 0,
+        onlySavedCards,
       }),
     [catalog, savedCardIds, reference, date, category, term, sort, limit, onlySavedCards],
   );
 
-  const subtitle = useMemo(() => {
-    const placeLabel = hasLiveLocation ? 'your location' : 'central Karachi';
-    if (savedCardIds.length > 0) {
-      return `${feed.stats.matchedPlacesCount} offers match your ${savedCardIds.length === 1 ? 'card' : `${savedCardIds.length} cards`} · sorted by savings and distance from ${placeLabel}`;
+  const topPicks = useMemo(() => feed.items.slice(0, 8), [feed.items]);
+  const locationLabel = locating
+    ? 'Finding location'
+    : hasLiveLocation
+      ? 'Karachi · Near you'
+      : 'Karachi · Central';
+
+  const heroTitle =
+    savedCardIds.length > 0
+      ? `Up to ${feed.stats.topDiscount || 40}% off with your saved cards`
+      : 'Save up to 50% with your bank cards';
+
+  const heroSub =
+    savedCardIds.length > 0
+      ? `${feed.stats.matchedPlacesCount} nearby Karachi venues match your ${savedCardIds.length === 1 ? 'card' : `${savedCardIds.length} cards`}.`
+      : 'Snap a photo of your cards to detect each tier and sort nearby Karachi offers.';
+
+  const heroPhoto = topPicks[0]
+    ? (topPicks[0].bestOffer && !topPicks[0].bestOffer.cardIds?.length
+        ? photoForOffer(topPicks[0].bestOffer, topPicks[0].place)
+        : photoForPlace(topPicks[0].place)
+      ).src
+    : '/karachi-photos/burger.jpg';
+
+  function handleTileClick(value) {
+    if (value === 'saved' && savedCardIds.length === 0) {
+      onOpenScan?.();
+      return;
     }
-    return `${feed.stats.totalPlacesWithOffers} active Karachi card offers · sorted by savings and distance from ${placeLabel}`;
-  }, [feed.stats.matchedPlacesCount, feed.stats.totalPlacesWithOffers, hasLiveLocation, savedCardIds.length]);
+    setSelectedTile(value);
+    setLimit(24);
+  }
 
   return (
-    <section className="sd-feed" aria-labelledby="sd-feed-title">
+    <section className="sd-feed" aria-label="Dealicious Karachi dining offers">
       <div className="sd-feed-inner">
-        <header className="sd-feed-header">
-          <div className="sd-feed-heading">
-            <div className="brand-lockup sd-feed-brand"><BrandLogo /></div>
-            <h1 id="sd-feed-title">Nearby offers</h1>
-            <p>{subtitle}</p>
-          </div>
-          <div className="sd-feed-header-actions">
+        <header className="sd-feed-topbar">
+          <div className="sd-feed-topbar-left">
+            <div className="brand-lockup sd-feed-brand">
+              <BrandLogo />
+            </div>
             <button
               type="button"
-              className={`sd-loc-pill ${hasLiveLocation ? 'sd-loc-pill--active' : ''}`}
+              className="sd-loc-trigger"
               disabled={locating}
               onClick={onLocate}
             >
-              <Crosshair size={16} strokeWidth={1.65} aria-hidden="true" />
-              <span>{locating ? 'Locating' : hasLiveLocation ? 'Near you' : 'Use location'}</span>
+              <span className="sd-loc-pin" aria-hidden="true">
+                <MapPin size={15} strokeWidth={2} />
+              </span>
+              <span>{locationLabel}</span>
+              <ChevronDown size={15} strokeWidth={1.8} className="sd-loc-chevron" aria-hidden="true" />
             </button>
-            <button type="button" className="button small" onClick={onOpenScan}>
-              <Camera size={16} strokeWidth={1.65} aria-hidden="true" />
-              <span>Scan cards</span>
+          </div>
+
+          <div className="sd-topbar-actions">
+            {savedCardIds.length > 0 && (
+              <button
+                type="button"
+                className="sd-card-count-pill"
+                onClick={onOpenCards}
+                aria-label={`${savedCardIds.length} saved cards`}
+              >
+                <CreditCard size={15} strokeWidth={1.8} aria-hidden="true" />
+                <span>{savedCardIds.length}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="sd-circle-action"
+              aria-label="Scan bank cards"
+              onClick={onOpenScan}
+            >
+              <Camera size={18} strokeWidth={1.8} aria-hidden="true" />
+              {savedCardIds.length === 0 && <span className="sd-circle-dot" aria-hidden="true" />}
             </button>
           </div>
         </header>
+
+        <div className="sd-search-pill">
+          <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+          <input
+            type="search"
+            value={term}
+            onChange={(e) => {
+              setTerm(e.target.value);
+              setLimit(24);
+            }}
+            placeholder="Search Dealicious restaurants, areas, or banks"
+            aria-label="Search nearby Karachi offers"
+          />
+          <button
+            type="button"
+            className="sd-search-mic"
+            aria-label="Ask dining concierge by voice"
+            onClick={onVoiceSearch}
+          >
+            <Mic size={17} strokeWidth={1.9} aria-hidden="true" />
+          </button>
+        </div>
 
         {locationStatus && (
           <div className="sd-feed-loc-notice" role="status">
@@ -118,206 +187,245 @@ export default function HomeFeed({
           </div>
         )}
 
-        {savedCardObjects.length === 0 ? (
-          <div className="sd-feed-onboard-banner">
-            <div className="sd-feed-onboard-copy">
-              <h2>Match deals to the cards in your wallet</h2>
-              <p>
-                Upload a quick photo of your bank cards and we will detect each card name, save it to your profile, and rank your highest nearby discounts first.
-              </p>
-            </div>
-            <div className="sd-feed-onboard-actions">
-              <button type="button" className="button" onClick={onOpenScan}>
-                <Camera size={16} strokeWidth={1.65} aria-hidden="true" />
-                <span>Scan card photo</span>
-              </button>
-              <button type="button" className="button outline" onClick={onOpenCards}>
-                <span>Pick manually</span>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="sd-feed-cards-strip" aria-label="Saved cards">
-            {savedCardObjects.slice(0, 4).map((card) => (
-              <span key={card.id} className="sd-saved-chip">
-                <CardArtwork card={card} className="sd-saved-card-artwork" />
-                <span>{card.bank} {card.name}</span>
-              </span>
-            ))}
-            {savedCardObjects.length > 4 && (
-              <button type="button" className="sd-saved-chip sd-saved-chip--action" onClick={onOpenCards}>
-                <span>+{savedCardObjects.length - 4} more</span>
-              </button>
-            )}
-            <button type="button" className="sd-saved-chip sd-saved-chip--action" onClick={onOpenScan}>
-              <Camera size={14} strokeWidth={1.65} aria-hidden="true" />
-              <span>Add via photo</span>
-            </button>
-          </div>
-        )}
-
-        <div className="sd-feed-controls">
-          <div className="sd-feed-search-row">
-            <div className="sd-search-box">
-              <Search size={16} strokeWidth={1.65} aria-hidden="true" />
-              <input
-                type="search"
-                value={term}
-                onChange={(e) => {
-                  setTerm(e.target.value);
-                  setLimit(24);
-                }}
-                placeholder="Search restaurants, areas, cuisines, or banks"
-                aria-label="Search nearby Karachi offers"
-              />
-            </div>
-
-            <div className="sd-sort-group" role="group" aria-label="Sort offers">
-              {SORTS.map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className="sd-sort-btn"
-                  aria-pressed={sort === value}
-                  onClick={() => setSort(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="sd-filter-row">
-            <div className="sd-category-chips" role="group" aria-label="Dining categories">
-              {CATEGORIES.map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className="sd-chip"
-                  aria-pressed={category === value}
-                  onClick={() => {
-                    setCategory(value);
-                    setLimit(24);
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {savedCardIds.length > 0 && (
+        <div className="sd-promo-banner">
+          <div className="sd-promo-copy">
+            <span className="sd-promo-eyebrow">
+              {savedCardIds.length > 0
+                ? `${feed.stats.matchedPlacesCount} matched deals`
+                : 'Karachi dining savings'}
+            </span>
+            <h1>{heroTitle}</h1>
+            <p>{heroSub}</p>
+            <div className="sd-promo-actions">
               <button
                 type="button"
-                className="sd-chip"
-                aria-pressed={onlySavedCards}
-                onClick={() => {
-                  setOnlySavedCards((v) => !v);
-                  setLimit(24);
-                }}
+                className="sd-promo-cta"
+                onClick={savedCardIds.length > 0 ? onVoiceSearch : onOpenScan}
               >
-                <CreditCard size={14} strokeWidth={1.65} aria-hidden="true" />
-                <span>My cards only</span>
+                {savedCardIds.length > 0 ? (
+                  <>
+                    <MessageSquare size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>Ask concierge</span>
+                  </>
+                ) : (
+                  <>
+                    <Camera size={14} strokeWidth={2} aria-hidden="true" />
+                    <span>Scan cards</span>
+                  </>
+                )}
               </button>
-            )}
+              <button
+                type="button"
+                className="sd-promo-ghost"
+                onClick={savedCardIds.length > 0 ? onOpenScan : onOpenCards}
+              >
+                <span>{savedCardIds.length > 0 ? 'Add photo' : 'Pick cards'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="sd-promo-visual" aria-hidden="true">
+            <img src={heroPhoto} alt="" />
+            <span className="sd-promo-visual-tag">
+              Up to {feed.stats.topDiscount || 50}% off
+            </span>
+          </div>
+        </div>
+
+        <div className="sd-cat-strip" role="group" aria-label="Dining categories">
+          {CATEGORY_TILES.map((tile) => {
+            const pressed = selectedTile === tile.value;
+            return (
+              <button
+                key={tile.value}
+                type="button"
+                className="sd-cat-tile"
+                aria-pressed={pressed}
+                onClick={() => handleTileClick(tile.value)}
+              >
+                <span className="sd-cat-box">
+                  {tile.photo ? (
+                    <img src={tile.photo} alt="" />
+                  ) : (
+                    <CreditCard size={26} strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                </span>
+                <span>{tile.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {topPicks.length > 0 && !term.trim() && (
+          <>
+            <div className="sd-section-head">
+              <h2>Top picks near you</h2>
+              <button type="button" className="sd-see-all" onClick={onOpenMap}>
+                See map
+              </button>
+            </div>
+
+            <div className="sd-picks-rail">
+              {topPicks.map((item) => {
+                const { place, distance, bestOffer, matchesUserCard, matchedCardNames } = item;
+                const photo =
+                  bestOffer && !bestOffer.cardIds?.length
+                    ? photoForOffer(bestOffer, place)
+                    : photoForPlace(place);
+                const cardCaption = matchesUserCard
+                  ? matchedCardNames[0] || bestOffer.issuer || 'Matches your card'
+                  : bestOffer.issuer || 'Bank card deal';
+
+                return (
+                  <article key={`pick-${place.id}`} className="sd-pick-card">
+                    <div className="sd-pick-media">
+                      <img src={photo.src} alt={photo.alt} loading="lazy" />
+                      <span className="sd-pick-dist-pill">
+                        <MapPin size={12} strokeWidth={2} aria-hidden="true" />
+                        {distance.toFixed(1)} km
+                      </span>
+                      <button
+                        type="button"
+                        className="sd-pick-ask-fab"
+                        aria-label={`Ask concierge about ${place.name}`}
+                        onClick={() => onAskPlace(place)}
+                      >
+                        <MessageSquare size={15} strokeWidth={1.85} aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="sd-pick-body">
+                      <button
+                        type="button"
+                        className="sd-pick-title-btn"
+                        onClick={() => onOpenPlace(place.id)}
+                      >
+                        {place.name}
+                      </button>
+                      <div className="sd-pick-meta-row">
+                        <span className="sd-pick-area">
+                          {place.area || foodLabels[place.category]}
+                        </span>
+                        {place.rating ? (
+                          <span className="sd-pick-rating">
+                            <Star size={12} strokeWidth={2} aria-hidden="true" />
+                            {Number(place.rating).toFixed(1)}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className="sd-pick-footer">
+                        <span className="sd-pick-card-label">{cardCaption}</span>
+                        <span className="sd-pick-price-pill">{discountLabel(bestOffer)}</span>
+                      </div>
+                      <div className="sd-pick-credit">
+                        <PhotoCredit photo={photo} />
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        <div className="sd-section-head">
+          <h2>Choose your offer</h2>
+          <div className="sd-sort-group" role="group" aria-label="Sort offers">
+            {SORTS.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className="sd-sort-btn"
+                aria-pressed={sort === value}
+                onClick={() => setSort(value)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
         {feed.items.length > 0 ? (
-          <div className="sd-feed-grid">
+          <div className="sd-ticket-grid">
             {feed.items.map((item) => {
-              const { place, distance, bestOffer, matchesUserCard, allOffersCount } = item;
-              const photo = photoForPlace(place);
+              const { place, distance, bestOffer, matchesUserCard } = item;
               const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
+              const stubText = bestOffer.rate ? `${bestOffer.rate}% OFF` : 'OFFER';
               const eligibleCards = (bestOffer.cardIds ?? []).map((id) => cardById.get(id)).filter(Boolean);
               const featuredCard = eligibleCards.find((card) => savedCardSet.has(card.id)) ?? eligibleCards[0];
-              const cardDisplay = featuredCard ? `${featuredCard.bank} ${featuredCard.name}` : bestOffer.issuer || 'Merchant offer';
+              const cardText = featuredCard
+                ? `${featuredCard.bank} ${featuredCard.name}`
+                : bestOffer.issuer || 'Merchant offer';
               const extraCards = Math.max(0, eligibleCards.length - 1);
 
               return (
-                <article
-                  key={place.id}
-                  className={`sd-offer-card ${matchesUserCard ? 'sd-offer-card--matched' : ''}`}
-                >
-                  <figure className="venue-photo-figure">
-                    <VenuePhoto photo={photo} className="sd-offer-photo" sizes="(max-width: 720px) calc(100vw - 66px), (max-width: 1072px) calc(50vw - 56px), 480px" />
-                    <figcaption><PhotoCredit photo={photo} /></figcaption>
-                  </figure>
-                  <div className="sd-offer-top">
-                    <div className="sd-offer-identity">
-                      <h3 className="sd-offer-name">{place.name}</h3>
-                      <div className="sd-offer-sub">
-                        <span>{distance.toFixed(1)} km</span>
-                        <span>·</span>
-                        <span>{place.area || foodLabels[place.category]}</span>
-                        {place.rating ? (
-                          <>
-                            <span>·</span>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                              <Star size={12} strokeWidth={1.75} aria-hidden="true" />
-                              {Number(place.rating).toFixed(1)}
-                            </span>
-                          </>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    <span
-                      className={`sd-discount-pill ${matchesUserCard ? 'sd-discount-pill--matched' : ''}`}
-                    >
-                      {discountLabel(bestOffer)}
-                    </span>
-                  </div>
-
+                <article key={place.id} className="sd-ticket">
                   <div
-                    className={`sd-offer-card-row ${matchesUserCard ? 'sd-offer-card-row--matched' : ''}`}
+                    className={`sd-ticket-stub ${matchesUserCard ? '' : 'sd-ticket-stub--other'}`}
+                    aria-hidden="true"
                   >
-                    {featuredCard && <CardArtwork card={featuredCard} className="sd-offer-card-artwork" />}
-                    <div className="sd-offer-card-copy">
-                      <strong>{matchesUserCard ? `Matches ${cardDisplay}` : cardDisplay}</strong>
-                      <div className="sd-offer-card-extra">
-                        {extraCards > 0 && <span>+{extraCards} eligible {extraCards === 1 ? 'card' : 'cards'}</span>}
-                        {bestOffer.cap ? <span>Cap Rs. {Number(bestOffer.cap).toLocaleString('en-PK')}</span> : null}
-                        {bestOffer.days && <span>{bestOffer.days}</span>}
-                      </div>
-                    </div>
+                    <span className="sd-ticket-stub-text">{stubText}</span>
                   </div>
 
-                  <div className="sd-offer-footer">
-                    <div className="sd-offer-links">
+                  <div className="sd-ticket-body">
+                    <h3 className="sd-ticket-title">
+                      {discountLabel(bestOffer)} at {place.name}
+                    </h3>
+                    <p className="sd-ticket-sub">
+                      {distance.toFixed(1)} km · {place.area || foodLabels[place.category]}
+                      {bestOffer.cap ? ` · Cap Rs. ${Number(bestOffer.cap).toLocaleString('en-PK')}` : ''}
+                      {bestOffer.days ? ` · ${bestOffer.days}` : ''}
+                    </p>
+                    <div className="sd-ticket-card-row">
+                      {featuredCard ? (
+                        <CardArtwork card={featuredCard} className="sd-ticket-card-art" />
+                      ) : (
+                        <CreditCard size={13} strokeWidth={1.8} aria-hidden="true" />
+                      )}
+                      <span className="sd-ticket-card-pill">
+                        {matchesUserCard ? `Your ${cardText}` : cardText}
+                        {extraCards > 0 ? ` · +${extraCards} more` : ''}
+                      </span>
+                    </div>
+
+                    <div className="sd-ticket-actions">
                       <button
                         type="button"
-                        className="sd-offer-link"
+                        className="sd-ticket-link sd-ticket-link--primary"
                         onClick={() => onOpenPlace(place.id)}
                       >
-                        <MapPin size={14} strokeWidth={1.65} aria-hidden="true" />
-                        <span>View on map</span>
+                        <MapPin size={13} strokeWidth={1.8} aria-hidden="true" />
+                        <span>Details</span>
                       </button>
-
                       <button
                         type="button"
-                        className="sd-offer-link sd-offer-link--muted"
+                        className="sd-ticket-link"
                         onClick={() => onAskPlace(place)}
                       >
-                        <MessageSquare size={14} strokeWidth={1.65} aria-hidden="true" />
-                        <span>Ask concierge</span>
+                        <MessageSquare size={13} strokeWidth={1.8} aria-hidden="true" />
+                        <span>Ask AI</span>
                       </button>
-
                       <a
-                        className="sd-offer-link sd-offer-link--muted"
+                        className="sd-ticket-link"
                         href={directionsUrl}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <Navigation size={14} strokeWidth={1.65} aria-hidden="true" />
+                        <Navigation size={13} strokeWidth={1.8} aria-hidden="true" />
                         <span>Directions</span>
                       </a>
                     </div>
+                  </div>
 
-                    {allOffersCount > 1 && (
-                      <span className="subtle tabular">
-                        {allOffersCount} offers
-                      </span>
-                    )}
+                  <div className="sd-ticket-right">
+                    <button
+                      type="button"
+                      className="sd-ticket-go"
+                      aria-label={`Open ${place.name} offers`}
+                      onClick={() => onOpenPlace(place.id)}
+                    >
+                      <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+                    </button>
                   </div>
                 </article>
               );
@@ -327,14 +435,13 @@ export default function HomeFeed({
           <div className="sd-feed-empty">
             <p>No active offers match these filters right now.</p>
             <div className="actions">
-              {(term || category !== 'all' || onlySavedCards) && (
+              {(term || selectedTile !== 'all') && (
                 <button
                   type="button"
                   className="button outline small"
                   onClick={() => {
                     setTerm('');
-                    setCategory('all');
-                    setOnlySavedCards(false);
+                    setSelectedTile('all');
                   }}
                 >
                   Clear filters

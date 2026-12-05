@@ -28,8 +28,8 @@ export const viewport = {
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f9f8f3' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e3227' },
+    { media: '(prefers-color-scheme: light)', color: '#faf8f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#141414' },
   ],
 };
 

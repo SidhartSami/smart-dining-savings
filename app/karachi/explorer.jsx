@@ -13,8 +13,9 @@ import {
   Plus,
   Search,
 } from 'lucide-react';
-import { Button, Glass, Input, TabBar } from 'glisse';
+import { Button, Glass, Input } from 'glisse';
 import { brandName } from '../../src/dealicious-brand.js';
+import { buildHomeFeed } from '../../src/home-feed.js';
 import {
   discountLabel,
   distanceKm,
@@ -50,10 +51,10 @@ const filters = [
   ['fast_food', 'Fast food'],
 ];
 const navigation = [
-  { value: 'feed', label: 'For you', icon: <Compass /> },
-  { value: 'map', label: 'Map', icon: <MapIcon /> },
-  { value: 'chat', label: 'Ask', icon: <MessageSquare /> },
-  { value: 'cards', label: 'My cards', icon: <CreditCard /> },
+  { value: 'feed', label: 'Explore', Icon: Compass },
+  { value: 'map', label: 'Map', Icon: MapIcon },
+  { value: 'chat', label: 'Ask AI', Icon: MessageSquare },
+  { value: 'cards', label: 'Wallet', Icon: CreditCard },
 ];
 
 function storedCards(cards) {
@@ -78,8 +79,11 @@ function PlaceRow({ row, onOpen }) {
   return (
     <li>
       <button className="map-place-row" type="button" onClick={() => onOpen(place.id)}>
-        <VenuePhoto photo={photo} className="venue-photo-thumb" sizes="48px" decorative />
-        <span className="map-place-identity"><strong>{place.name}</strong><span>{distance.toFixed(1)} km · {place.area || foodLabels[place.category]}</span></span>
+        <VenuePhoto photo={photo} className="venue-photo-thumb" sizes="50px" decorative />
+        <span className="map-place-identity">
+          <strong>{place.name}</strong>
+          <span>{distance.toFixed(1)} km · {place.area || foodLabels[place.category]}</span>
+        </span>
         {best ? <span className="map-rate">{discountLabel(best)}</span> : <ChevronRight size={16} className="map-row-arrow" aria-hidden="true" />}
       </button>
     </li>
@@ -93,6 +97,7 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
   const [mapMounted, setMapMounted] = useState(['map', 'places', 'offers', 'cards'].includes(initialTab));
   const [scanOpen, setScanOpen] = useState(startTab === 'onboarding');
   const [chatPrompt, setChatPrompt] = useState('');
+  const [autoStartVoice, setAutoStartVoice] = useState(false);
   const [term, setTerm] = useState('');
   const [filter, setFilter] = useState(startTab === 'offers' ? 'offers' : 'all');
   const [selected, setSelected] = useState([]);
@@ -133,6 +138,20 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
   const onReady = useCallback((instance) => { map.current = instance; }, []);
   const setLocation = useCallback((next) => setView(next), []);
   const reference = position || view.center;
+
+  const walletStats = useMemo(() => {
+    const summary = buildHomeFeed(catalog, {
+      savedCardIds: selected,
+      center: reference,
+      date,
+      limit: 1,
+      onlySavedCards: selected.length > 0,
+    });
+    return {
+      matchedVenuesCount: selected.length > 0 ? summary.stats.matchedPlacesCount : summary.stats.totalPlacesWithOffers,
+      topDiscount: summary.stats.topDiscount,
+    };
+  }, [catalog, selected, reference, date]);
 
   const rows = useMemo(
     () => mapResults(catalog.places, { term, filter, date, selected, center: reference }),
@@ -247,6 +266,11 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
     setTab('chat');
   }, []);
 
+  const handleVoiceSearch = useCallback(() => {
+    setAutoStartVoice(true);
+    setTab('chat');
+  }, []);
+
   const navTabValue = tab === 'places' || tab === 'offers' ? 'map' : tab;
   const isMapSurface = !['feed', 'chat'].includes(tab);
   const heading = cluster ? 'Places at this pin' : tab === 'offers' ? 'Card offers' : term.trim() ? 'Search results' : 'Places near here';
@@ -330,6 +354,8 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
                   <MapCardPanel
                     cards={catalog.cards}
                     selected={selected}
+                    matchedVenuesCount={walletStats.matchedVenuesCount}
+                    topDiscount={walletStats.topDiscount}
                     onToggle={(id, checked) => storeCards(checked ? [...selected, id] : selected.filter((item) => item !== id))}
                     onClear={() => storeCards([])}
                     onShowOffers={() => chooseTab('feed')}
@@ -397,8 +423,10 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
             onLocate={locate}
             onOpenScan={() => setScanOpen(true)}
             onOpenCards={() => chooseTab('cards')}
+            onOpenMap={() => chooseTab('map')}
             onOpenPlace={openPlace}
             onAskPlace={handleAskPlace}
+            onVoiceSearch={handleVoiceSearch}
           />
         </div>
       )}
@@ -413,6 +441,8 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
             inShell
             initialPrompt={chatPrompt}
             onConsumeInitialPrompt={() => setChatPrompt('')}
+            autoStartVoice={autoStartVoice}
+            onConsumeAutoStartVoice={() => setAutoStartVoice(false)}
             onOpenPlace={openPlace}
             onOpenCards={() => chooseTab('cards')}
           />
@@ -434,7 +464,25 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
       )}
 
       <nav className="map-bottom" aria-label="Dining navigation">
-        <TabBar items={navigation} value={navTabValue} onValueChange={chooseTab} />
+        <div className="sd-pill-dock" role="tablist">
+          {navigation.map(({ value, label, Icon }) => {
+            const active = navTabValue === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={label}
+                className={`sd-dock-item ${active ? 'sd-dock-item--active' : ''}`}
+                onClick={() => chooseTab(value)}
+              >
+                <Icon size={18} strokeWidth={active ? 2 : 1.8} aria-hidden="true" />
+                {active && <span className="sd-dock-label">{label}</span>}
+              </button>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );
