@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { LockKeyhole, Utensils } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { currentAccount } from '../../src/session.js';
+import { brandName } from '../../src/dealicious-brand.js';
+import BrandLogo from '../components/brand-logo.jsx';
 import { register, signIn } from './actions.js';
 
 export const metadata = { title: 'Account' };
@@ -22,7 +24,7 @@ export default async function AccountPage({ searchParams }) {
   return (
     <section className="auth-layout wrap">
       <div className="auth-intro">
-        <Utensils size={32} aria-hidden="true" />
+        <BrandLogo />
         <h1>{joining ? 'A better way to dine out.' : 'Good to see you again.'}</h1>
         <p>Keep your cards, restaurant offers, and dining savings in one place.</p>
       </div>
@@ -38,7 +40,7 @@ export default async function AccountPage({ searchParams }) {
         </form>
         <p className="muted"><LockKeyhole size={14} aria-hidden="true" /> Your account stores card products only.</p>
         <Link className="text-link" href={joining ? '/account' : '/account?mode=join'}>
-          {joining ? 'Already have an account? Sign in' : 'New to Smart Dining? Create an account'}
+          {joining ? 'Already have an account? Sign in' : `New to ${brandName}? Create an account`}
         </Link>
       </div>
     </section>
