@@ -24,7 +24,7 @@
 .map-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .map-search { width: 100%; }
 .map-search input { min-height: initial; font-size: 16px; }
-.map-filters { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 3px 2px 6px; }
+.map-filters { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 59px); left: 8px; right: 53px; display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 3px 2px 6px; }
 .map-filters > * { flex: 0 0 auto; white-space: nowrap; }
 .map-controls { position: absolute; z-index: 6; right: 8px; top: calc(env(safe-area-inset-top) + 12px); display: flex; flex-direction: column; align-items: end; gap: 6px; }
 .map-zoom { display: grid; gap: 4px; justify-items: center; width: 40px; }
@@ -87,7 +87,7 @@
 
 @media (min-width: 760px) {
   .map-top { top: 16px; left: 50%; right: auto; width: min(720px, calc(100% - 152px)); transform: translateX(-50%); }
-  .map-filters { justify-content: center; }
+  .map-filters { top: 63px; left: 14px; right: 66px; }
   .map-panel { width: min(660px, calc(100% - 40px)); margin-inline: auto; }
   .map-panel-heading, .map-panel-scroll { padding-inline: 22px; }
   .map-controls { right: 16px; top: 16px; }
