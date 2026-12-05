@@ -38,3 +38,16 @@ test('every venue and brand offer has a local photo and stock is labeled', async
   assert.equal(example.label, 'Illustrative photo');
   assert.equal(example.src, '/karachi-photos/burger.jpg');
 });
+
+test('restaurant photos distinguish a confirmed branch from a brand photo', () => {
+  const branch = catalog.places.find((place) => place.name === 'Kababjees' && place.area === 'Do Darya');
+  const confirmed = photoForPlace(branch);
+  assert.equal(confirmed.label, 'Branch photo');
+  assert.equal(confirmed.src, '/karachi-photos/venues/kababjees-do-darya.webp');
+  assert.ok(confirmed.source.startsWith('https://'));
+  assert.equal(photoForPlace({ name: 'Kababjees', category: 'restaurant' }).label, 'Illustrative photo');
+
+  const brand = photoForPlace({ name: 'Kababjees Bakers', category: 'cafe' });
+  assert.equal(brand.label, 'Brand photo · branch may differ');
+  assert.notEqual(brand.src, confirmed.src);
+});

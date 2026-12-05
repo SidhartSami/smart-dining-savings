@@ -16,7 +16,8 @@ export function PhotoCredit({ photo }) {
   return (
     <span className="venue-photo-credit">
       {photo.label}
-      {photo.source && <> · <a href={photo.source} target="_blank" rel="noreferrer">{photo.credit}</a> · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a></>}
+      {photo.source && <> · <a href={photo.source} target="_blank" rel="noreferrer">{photo.credit}</a></>}
+      {photo.licenseUrl && <> · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a></>}
     </span>
   );
 }

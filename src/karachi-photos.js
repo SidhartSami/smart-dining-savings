@@ -1,4 +1,5 @@
 import { placeNameKey } from './karachi-map.js';
+import { sourcedVenuePhoto } from './karachi-venue-photos.js';
 
 const commons = 'https://commons.wikimedia.org/wiki/File:';
 const ccBySa = (version) => `https://creativecommons.org/licenses/by-sa/${version}/`;
@@ -63,6 +64,8 @@ function foodKind(name) {
 
 export function photoForPlace(place) {
   const name = placeNameKey(place.name);
+  const sourced = sourcedVenuePhoto(place.id, name);
+  if (sourced) return sourced;
   if (name === 'laal qilla' || name === 'lal qila' || name === 'lal qila restaurant') return archived.lalQila;
   if (/^pizza hut(?: |$)/.test(name)) return archived.pizzaHut;
   if (/^costa coffee(?: |$)/.test(name)) return archived.costa;
