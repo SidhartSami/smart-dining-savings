@@ -40,9 +40,8 @@
 .map-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding: 14px 18px 8px; }
 .map-secondary { color: var(--map-muted); font-size: .81rem; }
 .map-panel-heading .map-secondary { margin-top: 3px; }
-.map-place-list { margin: 0 0 8px; padding: 0; list-style: none; }
-.map-place-list li + li { border-top: 1px solid var(--map-edge); }
-.map-place-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; width: 100%; gap: 9px; background: transparent; border: 0; color: inherit; padding: 7px 2px; text-align: left; border-radius: 10px; }
+.map-place-list { display: grid; gap: 5px; margin: 0 0 8px; padding: 0; list-style: none; }
+.map-place-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(0, auto); align-items: center; width: 100%; gap: 9px; background: #fffdfbd9; border: 1px solid var(--map-edge); color: inherit; padding: 7px 9px; text-align: left; border-radius: 14px; }
 .map-place-row:hover { background: #eee9fd9c; }
 .map-place-symbol { display: grid; place-items: center; background: #e8e1fb; color: #4d35ae; border-radius: 12px; width: 36px; height: 36px; }
 .map-place-symbol.cafe { background: #f1e5db; color: #704825; }
@@ -50,7 +49,7 @@
 .map-place-identity { display: grid; min-width: 0; }
 .map-place-identity strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; }
 .map-place-identity > span, .map-row-arrow { font-size: .73rem; color: var(--map-muted); }
-.map-rate { color: #4c32ab; background: #e9e2fc; border-radius: 999px; font-size: .68rem; font-weight: 750; padding: 3px 7px; white-space: nowrap; }
+.map-rate { max-width: min(135px, 30vw); overflow: hidden; text-overflow: ellipsis; color: #4c32ab; background: #e9e2fc; border-radius: 999px; font-size: .68rem; font-weight: 750; padding: 3px 7px; white-space: nowrap; }
 .map-empty { color: var(--map-muted); background: #f9f8ff9e; border: 1px dashed #534b6c32; padding: 11px; border-radius: 12px; font-size: .82rem; }
 .map-bottom { position: absolute; z-index: 8; inset-inline: 12px; bottom: var(--map-bottom); display: flex; justify-content: center; pointer-events: none; }
 .map-bottom > .lg-tab-bar[data-icons] { --lg-tab-width: clamp(58px, calc((100vw - 36px) / 4), 77px); pointer-events: auto; flex: none; }
@@ -68,10 +67,15 @@
 .map-offer { display: grid; gap: 4px; padding: 10px; background: #faf9ffbd; border-radius: 13px; border: 1px solid var(--map-edge); font-size: .78rem; }
 .map-offer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .map-offer strong { color: #5136b4; font-size: .95rem; }
-.map-card-options { display: grid; gap: 7px; }
-.map-card-choice { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 9px; padding: 8px; border: 1px solid var(--map-edge); background: #faf9ff85; border-radius: 12px; cursor: pointer; }
-.map-card-choice > span:nth-child(2) { display: grid; }
-.map-card-choice > span:nth-child(2) > span { color: var(--map-muted); font-size: .77rem; font-weight: 500; }
+.map-card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.map-card-title span { border-radius: 999px; background: #eee7ff; color: #4d35ae; padding: 4px 9px; font-size: .75rem; font-weight: 700; }
+.map-card-options, .map-bank-group { display: grid; gap: 8px; }
+.map-bank-group { margin: 0; min-width: 0; padding: 0; border: 0; }
+.map-bank-group legend { padding: 5px 0; color: var(--map-muted); font-size: .77rem; font-weight: 720; }
+.map-card-choice { display: grid; grid-template-columns: 45px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px; border: 1px solid var(--map-edge); background: #fffefa; border-radius: 14px; cursor: pointer; }
+.map-card-choice:has(input:checked) { background: #f1ebff; border-color: #5b42c957; }
+.map-card-choice strong { font-size: .86rem; overflow-wrap: anywhere; }
+.map-card-art { display: grid; place-items: center; width: 43px; height: 30px; border-radius: 8px; background: linear-gradient(145deg, #6a4bd7, #392888); color: #f8f4ff; }
 .map-card-privacy { font-size: .8rem; color: var(--map-muted); }
 .karachi-pin { display: grid; place-items: center; border-radius: 999px; background: #fff; color: #50409f; border: 1px solid #5143a055; box-shadow: 0 2px 8px #2b236033; font: 760 11px/1 system-ui, sans-serif; }
 .karachi-pin.dot { background: #fcfaff; border: 1px solid #6652ab99; }

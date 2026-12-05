@@ -8,9 +8,10 @@ export function MapCardPanel({ cards, selected, onToggle, onClear, onShowOffers 
   const [query, setQuery] = useState('');
   const words = query.trim().toLowerCase().split(/\s+/);
   const results = cards.filter((card) => words.every((word) => `${card.bank} ${card.name}`.toLowerCase().includes(word)));
+  const banks = Map.groupBy(results, (card) => card.bank);
   return (
     <section className="map-card-panel" aria-labelledby="map-cards-title">
-      <h2 id="map-cards-title">My cards</h2>
+      <div className="map-card-title"><h2 id="map-cards-title">My cards</h2><span aria-live="polite">{selected.length} saved</span></div>
       <p className="map-secondary">Select a bank and card product to see matching offers on the map.</p>
       <Input aria-label="Search banks or card products" placeholder="Search banks or card products" value={query} onValueChange={setQuery} clearable />
       <div className="map-card-actions">
@@ -18,12 +19,17 @@ export function MapCardPanel({ cards, selected, onToggle, onClear, onShowOffers 
         {selected.length > 0 && <Button onClick={onClear}>Clear cards</Button>}
       </div>
       <div className="map-card-options">
-        {results.map((card) => (
-          <label key={card.id} className="map-card-choice">
-            <span className="map-place-symbol"><CreditCard size={19} aria-hidden="true" /></span>
-            <span><strong>{card.bank}</strong>{' '}<span>{card.name}</span></span>
-            <Checkbox aria-label={`${card.bank} ${card.name}`} checked={selected.includes(card.id)} onCheckedChange={(checked) => onToggle(card.id, checked)} />
-          </label>
+        {[...banks].map(([bank, products]) => (
+          <fieldset className="map-bank-group" key={bank}>
+            <legend>{bank}</legend>
+            {products.map((card) => (
+              <label key={card.id} className="map-card-choice">
+                <span className="map-card-art"><CreditCard size={19} aria-hidden="true" /></span>
+                <strong>{card.name}</strong>
+                <Checkbox aria-label={`${card.bank} ${card.name}`} checked={selected.includes(card.id)} onCheckedChange={(checked) => onToggle(card.id, checked)} />
+              </label>
+            ))}
+          </fieldset>
         ))}
         {!results.length && <p className="map-empty">No card products match your search.</p>}
       </div>
