@@ -33,6 +33,7 @@
 .map-panel { position: absolute; z-index: 4; inset-inline: 10px; bottom: calc(var(--map-bottom) + 72px); height: min(200px, 37%); border-radius: 24px; }
 .show-places .map-panel, .show-offers .map-panel, .show-cards .map-panel, .show-detail .map-panel { height: min(570px, calc(100% - var(--map-bottom) - 226px)); }
 .show-offers .map-panel { height: min(320px, calc(100% - var(--map-bottom) - 226px)); }
+.show-detail .map-panel { height: min(465px, calc(100% - var(--map-bottom) - 226px)); }
 .map-panel-scroll { height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: inherit; padding: 14px; scrollbar-width: thin; }
 .map-panel h2, .map-panel h3 { font-family: system-ui, sans-serif; font-weight: 740; letter-spacing: -.035em; }
 .map-panel h2 { font-size: clamp(1.24rem, 3.8vw, 1.63rem); }

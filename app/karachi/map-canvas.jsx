@@ -65,7 +65,15 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
       const normal = nearby.filter(({ place, offers }) => place.id !== activeId && !offers.length);
       layers.current.clearLayers();
       const atCityZoom = map.current.getZoom() <= 12;
-      const rendered = [...priority, ...normal].slice(0, atCityZoom ? 55 : 145);
+      const cellSize = atCityZoom ? 39 : 32;
+      const usedCells = new Set();
+      const rendered = [...priority, ...normal].filter(({ place, offers }) => {
+        const { x, y } = map.current.latLngToContainerPoint([place.lat, place.lon]);
+        const cell = `${Math.floor(x / cellSize)}:${Math.floor(y / cellSize)}`;
+        const occupied = usedCells.has(cell);
+        usedCells.add(cell);
+        return place.id === activeId || offers.length || !occupied;
+      }).slice(0, atCityZoom ? 90 : 145);
       for (const { place, offers } of rendered) {
         const active = place.id === activeId;
         const tier = active ? 'active' : offers.length ? 'deal' : atCityZoom ? 'dot' : 'standard';
@@ -86,6 +94,9 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
   useEffect(() => {
     if (!map.current || !focus) return;
     map.current.setView([focus.lat, focus.lon], focus.zoom ?? Math.max(14, map.current.getZoom()));
+    if (!focus.zoom && matchMedia('(max-width: 759px)').matches) {
+      map.current.panBy([0, Math.min(155, map.current.getSize().y * 0.21)], { animate: false });
+    }
   }, [focus]);
 
   useEffect(() => {
