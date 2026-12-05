@@ -128,6 +128,9 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; font-size: .87
 .stat-panel svg { color: var(--lime); }
 .clean-list { list-style: none; padding: 0; margin: 0; display: grid; }
 .clean-list > li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.weekday-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.weekday-picker legend { font-size: .88rem; font-weight: 650; margin-bottom: 6px; }
+.weekday-picker .card-option { padding: 5px 8px; }
 
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 32px); }

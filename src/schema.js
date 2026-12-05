@@ -67,6 +67,8 @@ export const schema = `
   );
   CREATE INDEX IF NOT EXISTS offers_restaurant_idx ON offers (restaurant_id, status, ends_on);
   CREATE INDEX IF NOT EXISTS restaurants_owner_idx ON restaurants (owner_id);
+  ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS revision integer NOT NULL DEFAULT 1;
+  ALTER TABLE offers ADD COLUMN IF NOT EXISTS revision integer NOT NULL DEFAULT 1;
   CREATE TABLE IF NOT EXISTS favorites (
     account_id text REFERENCES accounts(id) ON DELETE CASCADE,
     restaurant_id text REFERENCES restaurants(id),
