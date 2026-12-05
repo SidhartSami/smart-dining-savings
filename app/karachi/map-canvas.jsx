@@ -126,11 +126,20 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
   }, [focus]);
 
   useEffect(() => {
-    if (!map.current || !position) return;
     if (current.current) current.current.remove();
-    current.current = L.circleMarker([position.lat, position.lon], {
-      radius: 8, fillColor: '#285cf4', fillOpacity: 1, weight: 3, color: 'white', interactive: false,
-    }).addTo(map.current);
+    current.current = null;
+    if (!map.current || !position) return;
+    const coordinates = [position.lat, position.lon];
+    const pointer = L.circleMarker(coordinates, {
+      radius: 8, fillColor: position.manual ? '#534198' : '#285cf4', fillOpacity: 1, weight: 3, color: 'white', interactive: false,
+    });
+    const group = L.layerGroup([pointer]);
+    if (position.accuracy > 25) {
+      L.circle(coordinates, {
+        radius: position.accuracy, color: '#285cf4', opacity: 0.35, fillOpacity: 0.1, weight: 1, interactive: false,
+      }).addTo(group);
+    }
+    current.current = group.addTo(map.current);
   }, [position]);
 
   return <>

@@ -28,7 +28,8 @@
 .map-filters > * { flex: 0 0 auto; white-space: nowrap; }
 .map-controls { position: absolute; z-index: 6; right: 8px; top: calc(env(safe-area-inset-top) + 12px); display: flex; flex-direction: column; align-items: end; gap: 6px; }
 .map-zoom { display: grid; gap: 4px; justify-items: center; width: 40px; }
-.map-location-status { position: absolute; z-index: 4; inset-inline: 12px 52px; top: calc(env(safe-area-inset-top) + 96px); width: fit-content; max-width: calc(100% - 64px); border-radius: 14px; font-size: .8rem; padding: 8px 12px; }
+.map-location-status { position: absolute; z-index: 4; inset-inline: 12px 52px; top: calc(env(safe-area-inset-top) + 96px); display: grid; gap: 6px; width: fit-content; max-width: calc(100% - 64px); border-radius: 14px; font-size: .8rem; padding: 8px 12px; }
+.map-location-status button { justify-self: start; }
 .map-panel { --lg-glass: #fffef9e0; position: absolute; z-index: 4; inset: auto 0 0; height: var(--sheet-height); border-radius: 28px 28px 0 0; padding-bottom: var(--sheet-controls); }
 .show-places, .show-offers, .show-cards, .show-detail { --sheet-height: min(64%, calc(100% - 115px)); }
 .map-browse { display: flex; flex-direction: column; height: 100%; }
@@ -93,6 +94,6 @@
   .map-panel { width: min(660px, calc(100% - 40px)); margin-inline: auto; }
   .map-panel-heading, .map-panel-scroll { padding-inline: 22px; }
   .map-controls { right: 16px; top: 16px; }
-  .map-location-status { top: 104px; left: auto; right: 66px; }
+  .map-location-status { top: 104px; left: auto; right: 66px; max-width: 285px; }
   .map-basemap-notice { top: 28px; left: 405px; }
 }

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Coffee, CreditCard, Crosshair, List, Map as MapIcon, Minus, Plus, Search, Tag, Utensils } from 'lucide-react';
 import { Button, Glass, Input, TabBar } from 'glisse';
 import { discountLabel, distanceKm, foodLabels, inBounds, karachiBounds, karachiCenter, mapResults, matchingOffers, unpackMapCatalog } from '../../src/karachi-map.js';
+import { mapLocationError, readMapLocation } from '../../src/map-location.js';
 import { MapCardPanel } from './card-panel.jsx';
 import { PlacePanel } from './place-panel.jsx';
 
@@ -60,6 +61,7 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
   const [position, setPosition] = useState(null);
   const [locating, setLocating] = useState(false);
   const [locationStatus, setLocationStatus] = useState('');
+  const [canUseMapCenter, setCanUseMapCenter] = useState(false);
   const [limit, setLimit] = useState(30);
   const [cluster, setCluster] = useState(null);
   const map = useRef(null);
@@ -123,28 +125,45 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
     try { localStorage.setItem(cardStorage, JSON.stringify(ids)); } catch {}
   }
 
-  function locate() {
-    if (!navigator.geolocation) {
-      setLocationStatus('Your browser does not provide a location.');
+  async function locate() {
+    setCanUseMapCenter(false);
+    if (!window.isSecureContext || !navigator.geolocation) {
+      setLocationStatus(window.isSecureContext ? 'This browser doesn’t provide device location.' : 'Use HTTPS or localhost for device location.');
+      setCanUseMapCenter(true);
       return;
     }
-    setLocationStatus('');
+    setLocationStatus('Finding your location…');
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(({ coords }) => {
-      const here = { lat: coords.latitude, lon: coords.longitude };
-      setLocating(false);
-      if (!inBounds(here, karachiBounds)) {
-        setLocationStatus('You’re outside the Karachi map area.');
+    try {
+      const here = await readMapLocation(navigator.geolocation);
+      if (!Number.isFinite(here.lat) || !Number.isFinite(here.lon) || !inBounds(here, karachiBounds)) {
+        setLocationStatus('Your device location is outside the Karachi dining area.');
+        setCanUseMapCenter(true);
+        setPosition(null);
         setFocus({ ...karachiCenter, zoom: 12 });
         return;
       }
+      chooseTab('map');
+      setTerm('');
       setPosition(here);
-      setFocus({ ...here, zoom: 14 });
-      setLocationStatus('Map centered on your location.');
-    }, (error) => {
+      setFocus({ ...here, zoom: here.accuracy > 1000 ? 12 : 15 });
+      setLocationStatus(here.accuracy > 1000 ? 'Centered on your approximate location.' : 'Centered on your location.');
+    } catch (error) {
+      setLocationStatus(mapLocationError(error));
+      setCanUseMapCenter(true);
+    } finally {
       setLocating(false);
-      setLocationStatus(error.code === 1 ? 'Allow location access in your browser to center the map.' : 'Your location is currently unavailable.');
-    }, { timeout: 8000, maximumAge: 60000 });
+    }
+  }
+
+  function useMapCenter() {
+    const center = inBounds(view.center, karachiBounds) ? view.center : karachiCenter;
+    chooseTab('map');
+    setTerm('');
+    setPosition({ ...center, manual: true });
+    setFocus({ ...center, zoom: map.current?.getZoom() ?? 14 });
+    setLocationStatus('Using your chosen map center for nearby places.');
+    setCanUseMapCenter(false);
   }
 
   const heading = cluster ? 'Places at this pin' : tab === 'offers' ? 'Card offers' : term.trim() ? 'Search results' : 'Places near here';
@@ -169,7 +188,10 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
           <Button icon={<Minus />} aria-label="Zoom out" size="md" onClick={() => map.current?.zoomOut()} />
         </div>
       </div>
-      {locationStatus && <Glass className="map-location-status" role="status">{locationStatus}</Glass>}
+      {locationStatus && <Glass className="map-location-status">
+        <span role="status">{locationStatus}</span>
+        {canUseMapCenter && <Button size="sm" onClick={useMapCenter}>Use map center</Button>}
+      </Glass>}
       <Glass className="map-panel" variant="regular">
         {tab === 'cards' || activeRow
           ? <div className="map-panel-scroll" ref={panel}>
