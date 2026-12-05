@@ -319,6 +319,13 @@
   border-color: rgba(23, 65, 51, 0.24);
 }
 
+.sd-offer-photo {
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  max-height: 172px;
+  border-radius: 10px;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .sd-offer-card:hover {
     border-color: rgba(23, 65, 51, 0.34);

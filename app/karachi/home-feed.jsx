@@ -13,7 +13,9 @@ import {
 } from 'lucide-react';
 import { buildHomeFeed } from '../../src/home-feed.js';
 import { discountLabel, foodLabels } from '../../src/karachi-map.js';
+import { photoForPlace } from '../../src/karachi-photos.js';
 import BrandLogo from '../components/brand-logo.jsx';
+import { PhotoCredit, VenuePhoto } from './venue-photo.jsx';
 import './home-feed.css';
 
 const CATEGORIES = [
@@ -222,6 +224,7 @@ export default function HomeFeed({
           <div className="sd-feed-grid">
             {feed.items.map((item) => {
               const { place, distance, bestOffer, matchesUserCard, matchedCardNames, allOffersCount } = item;
+              const photo = photoForPlace(place);
               const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
               const cardDisplay = matchesUserCard
                 ? matchedCardNames[0] || bestOffer.issuer || 'Your saved card'
@@ -232,6 +235,10 @@ export default function HomeFeed({
                   key={place.id}
                   className={`sd-offer-card ${matchesUserCard ? 'sd-offer-card--matched' : ''}`}
                 >
+                  <figure className="venue-photo-figure">
+                    <VenuePhoto photo={photo} className="sd-offer-photo" sizes="(max-width: 720px) calc(100vw - 66px), (max-width: 1072px) calc(50vw - 56px), 480px" />
+                    <figcaption><PhotoCredit photo={photo} /></figcaption>
+                  </figure>
                   <div className="sd-offer-top">
                     <div className="sd-offer-identity">
                       <h3 className="sd-offer-name">{place.name}</h3>
