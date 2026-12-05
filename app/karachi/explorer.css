@@ -85,8 +85,8 @@
 .karachi-pin.deal { color: #6647d8; }
 .karachi-pin.active { color: #2e1c83; }
 .map-pin-rate { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); color: #fff; background: #4b2bb9; border: 1.5px solid #fff; border-radius: 99px; padding: 2px 4px; font-size: 9px; white-space: nowrap; }
-.map-pin-cluster { display: grid; place-items: center; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px #29224050; color: #303450; background: #eeeff8; font: 760 11px/1 system-ui, sans-serif; }
-.map-pin-cluster.has-offer { color: #fff; background: #674ad1; }
+.karachi-map-canvas .map-pin-cluster { display: grid; place-items: center; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px #29224050; color: #303450; background: #eeeff8; font: 760 11px/1 system-ui, sans-serif; }
+.karachi-map-canvas .map-pin-cluster.has-offer { color: #fff; background: #674ad1; }
 
 @media (min-width: 760px) {
   .map-top { top: 16px; left: 50%; right: auto; width: min(720px, calc(100% - 152px)); transform: translateX(-50%); }
