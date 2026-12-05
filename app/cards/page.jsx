@@ -24,7 +24,7 @@ export default async function CardsPage({ searchParams }) {
           <legend>Your card products</legend>
           {catalog.cards.map((card) => <label className="card-option" key={card.id}>
             <input type="checkbox" name="card" value={card.id} defaultChecked={catalog.saved.includes(card.id)} />
-            <CreditCard size={22} aria-hidden="true" /><span><strong>{card.bank}</strong>{card.name}</span>
+            <CreditCard size={22} aria-hidden="true" /><span><strong>{card.bank}</strong>{' '}{card.name}</span>
           </label>)}
           {!catalog.cards.length && <p className="empty">The card catalog is empty.</p>}
         </fieldset>

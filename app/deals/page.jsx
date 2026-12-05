@@ -39,7 +39,7 @@ export default async function DealsPage({ searchParams }) {
           <label>Cuisine<select name="cuisine" defaultValue={cuisine}><option value="">Any cuisine</option>{catalogOptions(catalog, 'cuisine').map((option) => <option key={option}>{option}</option>)}</select></label>
         </div>
         <fieldset className="card-picker"><legend>Cards to compare</legend>
-          {catalog.cards.map((card) => <label className="card-option" key={card.id}><input type="checkbox" name="card" value={card.id} defaultChecked={cardProductIds.includes(card.id)} /><span><strong>{card.bank}</strong>{card.name}</span></label>)}
+          {catalog.cards.map((card) => <label className="card-option" key={card.id}><input type="checkbox" name="card" value={card.id} defaultChecked={cardProductIds.includes(card.id)} /><span><strong>{card.bank}</strong>{' '}{card.name}</span></label>)}
           {!catalog.cards.length && <p className="empty">No card products are available yet.</p>}
         </fieldset>
         <button className="button" type="submit"><Calculator size={17} aria-hidden="true" /> Compare my cards</button>

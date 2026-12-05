@@ -28,7 +28,7 @@ export default function DiningChat({ cards, saved, canUseModel }) {
       <label>Your dining request<textarea rows={3} name="question" value={question} onChange={(event) => setQuestion(event.target.value)} minLength={3} maxLength={500} required placeholder="Where would you like to eat?" /></label>
       <div className="actions"><button className="button outline small" type="button" onClick={() => setQuestion(example)}>Use an example</button></div>
       <fieldset className="card-picker"><legend>Cards to use</legend>
-        {cards.map((card) => <label className="card-option" key={card.id}><input type="checkbox" name="card" value={card.id} defaultChecked={selectedDefault.includes(card.id)} /><span><strong>{card.bank}</strong>{card.name}</span></label>)}
+        {cards.map((card) => <label className="card-option" key={card.id}><input type="checkbox" name="card" value={card.id} defaultChecked={selectedDefault.includes(card.id)} /><span><strong>{card.bank}</strong>{' '}{card.name}</span></label>)}
       </fieldset>
       {canUseModel && <label className="check-line"><input type="checkbox" name="model" value="1" checked={model} onChange={(event) => setModel(event.target.checked)} /> Send this request to OpenAI to interpret it</label>}
       <button className="button" type="submit" disabled={pending}>{pending ? 'Checking offers…' : 'Find dining deals'} <ArrowUp size={17} aria-hidden="true" /></button>
