@@ -5,6 +5,16 @@ export const foodLabels = { restaurant: 'Restaurant', cafe: 'Café', fast_food: 
 export const placeNameKey = (name) =>
   name.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
+const searchCache = new WeakMap();
+function searchKey(place) {
+  let cached = searchCache.get(place);
+  if (cached === undefined) {
+    cached = placeNameKey([place.name, place.area, place.address, place.cuisine, foodLabels[place.category]].filter(Boolean).join(' '));
+    searchCache.set(place, cached);
+  }
+  return cached;
+}
+
 export function inBounds(place, [south, west, north, east]) {
   return place.lat >= south && place.lat <= north && place.lon >= west && place.lon <= east;
 }
@@ -28,8 +38,10 @@ export function matchingOffers(place, selected, date) {
 export function mapResults(places, { term, filter, date, selected, center }) {
   const terms = placeNameKey(term).split(' ').filter(Boolean);
   return places.flatMap((place) => {
-    const search = placeNameKey([place.name, place.area, place.address, place.cuisine, foodLabels[place.category]].filter(Boolean).join(' '));
-    if (!terms.every((word) => search.includes(word))) return [];
+    if (terms.length) {
+      const search = searchKey(place);
+      if (!terms.every((word) => search.includes(word))) return [];
+    }
     if (filter === 'cafe' && place.category !== 'cafe') return [];
     if (filter === 'restaurant' && place.category !== 'restaurant') return [];
     if (filter === 'fast_food' && place.category !== 'fast_food') return [];
