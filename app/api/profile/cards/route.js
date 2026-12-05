@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { getCachedCatalog } from '../../../../src/chat-retrieval.js';
 import { database, rows } from '../../../../src/db.js';
-import { currentAccount } from '../../../../src/session.js';
 
 const bodySchema = z.object({
   cardIds: z.array(z.string().trim().min(1).max(120)).max(50),
@@ -10,6 +9,7 @@ const bodySchema = z.object({
 
 async function safeCurrentAccount() {
   try {
+    const { currentAccount } = await import('../../../../src/session.js');
     return await currentAccount();
   } catch {
     return null;
