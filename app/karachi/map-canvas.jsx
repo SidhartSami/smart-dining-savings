@@ -7,6 +7,7 @@ import { setWorkerUrl } from 'maplibre-gl';
 import 'leaflet/dist/leaflet.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { inBounds, karachiCenter } from '../../src/karachi-map.js';
+import { groupMapRows } from '../../src/map-clusters.js';
 
 const basemap = 'https://tiles.openfreemap.org/styles/liberty';
 setWorkerUrl('/map-assets/maplibre-worker.mjs');
@@ -25,7 +26,7 @@ function placeIcon(place, offers, active, zoom) {
   });
 }
 
-export default function MapCanvas({ rows, activeId, position, focus, onView, onPlace, onReady }) {
+export default function MapCanvas({ rows, activeId, position, focus, onView, onPlace, onCluster, onReady }) {
   const node = useRef(null);
   const map = useRef(null);
   const layers = useRef(null);
@@ -71,40 +72,56 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
   useEffect(() => {
     draw.current = () => {
       if (!map.current || !layers.current) return;
-      const bounds = map.current.getBounds().pad(0.08);
+      const instance = map.current;
+      const bounds = instance.getBounds();
       const limits = [bounds.getSouth(), bounds.getWest(), bounds.getNorth(), bounds.getEast()];
       const nearby = rows.filter(({ place }) => inBounds(place, limits) || place.id === activeId);
-      const priority = nearby.filter(({ place, offers }) => place.id === activeId || offers.length);
-      const normal = nearby.filter(({ place, offers }) => place.id !== activeId && !offers.length);
+      const zoom = instance.getZoom();
+      const cellSize = zoom < 14 ? 54 : zoom < 17 ? 42 : 34;
+      const groups = groupMapRows(nearby, ({ lat, lon }) => instance.project([lat, lon], zoom), cellSize, activeId);
       layers.current.clearLayers();
-      const atCityZoom = map.current.getZoom() <= 12;
-      const cellSize = atCityZoom ? 39 : 32;
-      const usedCells = new Set();
-      const rendered = [...priority, ...normal].filter(({ place, offers }) => {
-        const { x, y } = map.current.latLngToContainerPoint([place.lat, place.lon]);
-        const cell = `${Math.floor(x / cellSize)}:${Math.floor(y / cellSize)}`;
-        const occupied = usedCells.has(cell);
-        usedCells.add(cell);
-        return place.id === activeId || offers.length || !occupied;
-      }).slice(0, atCityZoom ? 90 : 145);
-      for (const { place, offers } of rendered) {
+      for (const group of groups) {
+        const count = group.rows.length;
+        if (count > 1) {
+          const label = `${count} places`;
+          const marker = L.marker([group.lat, group.lon], {
+            title: label,
+            icon: L.divIcon({
+              className: `map-pin-cluster${group.hasOffer ? ' has-offer' : ''}`,
+              html: String(count),
+              iconSize: [33, 33],
+            }),
+            zIndexOffset: 150,
+          }).on('click', () => {
+            const first = group.rows[0].place;
+            const overlapping = group.rows.every(({ place }) => place.lat === first.lat && place.lon === first.lon);
+            if (zoom >= instance.getMaxZoom() || overlapping) {
+              onCluster(group.rows.map(({ place }) => place.id));
+            } else {
+              instance.setView([group.lat, group.lon], Math.min(zoom + 2, instance.getMaxZoom()));
+            }
+          }).addTo(layers.current);
+          marker.getElement()?.setAttribute('aria-label', label);
+          continue;
+        }
+        const { place, offers } = group.rows[0];
         const active = place.id === activeId;
         const marker = L.marker([place.lat, place.lon], {
           title: place.name,
-          icon: placeIcon(place, offers, active, map.current.getZoom()),
+          icon: placeIcon(place, offers, active, zoom),
           zIndexOffset: active ? 2000 : offers.length ? 1000 : 0,
         }).on('click', () => onPlace(place.id)).addTo(layers.current);
         marker.getElement()?.setAttribute('aria-label', place.name);
       }
     };
     draw.current();
-  }, [rows, activeId, onPlace]);
+  }, [rows, activeId, onPlace, onCluster]);
 
   useEffect(() => {
     if (!map.current || !focus) return;
     map.current.setView([focus.lat, focus.lon], focus.zoom ?? Math.max(14, map.current.getZoom()));
-    if (!focus.zoom && matchMedia('(max-width: 759px)').matches) {
-      map.current.panBy([0, Math.min(155, map.current.getSize().y * 0.21)], { animate: false });
+    if (!focus.zoom) {
+      map.current.panBy([0, Math.round(map.current.getSize().y * 0.24)], { animate: false });
     }
   }, [focus]);
 

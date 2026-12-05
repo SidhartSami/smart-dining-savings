@@ -61,6 +61,7 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
   const [locating, setLocating] = useState(false);
   const [locationStatus, setLocationStatus] = useState('');
   const [limit, setLimit] = useState(30);
+  const [cluster, setCluster] = useState(null);
   const map = useRef(null);
   const panel = useRef(null);
   const places = useMemo(() => new Map(catalog.places.map((place) => [place.id, place])), [catalog.places]);
@@ -73,7 +74,8 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
 
   const rows = useMemo(() => mapResults(catalog.places, { term, filter, date, selected, center: reference }),
     [catalog.places, term, filter, date, selected, reference]);
-  const listing = term.trim() || filter === 'offers' ? rows : rows.filter(({ place }) => inBounds(place, view.bounds));
+  const listing = cluster ? rows.filter(({ place }) => cluster.has(place.id))
+    : term.trim() || filter === 'offers' ? rows : rows.filter(({ place }) => inBounds(place, view.bounds));
   const activePlace = places.get(activeId);
   const activeRow = activePlace && {
     place: activePlace, distance: distanceKm(reference, activePlace), offers: matchingOffers(activePlace, selected, date),
@@ -88,9 +90,18 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
     panel.current?.scrollTo({ top: 0 });
   }, [places]);
 
+  const openCluster = useCallback((ids) => {
+    setCluster(new Set(ids));
+    setTab('places');
+    setActiveId(null);
+    setLimit(30);
+    panel.current?.scrollTo({ top: 0 });
+  }, []);
+
   function chooseTab(next) {
     setTab(next);
     setActiveId(null);
+    setCluster(null);
     setLimit(30);
     if (next === 'offers') setFilter('offers');
     if (next === 'map' || next === 'places') setFilter((value) => value === 'offers' ? 'all' : value);
@@ -100,6 +111,7 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
   function chooseFilter(value) {
     setFilter(value);
     setActiveId(null);
+    setCluster(null);
     setLimit(30);
     if (value === 'offers') setTab('offers');
     else if (tab === 'offers' || tab === 'cards') setTab('places');
@@ -135,17 +147,17 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
     }, { timeout: 8000, maximumAge: 60000 });
   }
 
-  const heading = tab === 'offers' ? 'Card offers' : term.trim() ? 'Search results' : 'Places near here';
+  const heading = cluster ? 'Places at this pin' : tab === 'offers' ? 'Card offers' : term.trim() ? 'Search results' : 'Places near here';
   const empty = filter === 'offers' ? 'No sourced offers match these filters. Try different cards or clear your search.' : 'No places match this view. Move the map or change your filters.';
 
   return (
     <div className={`karachi-explorer ${activeRow ? 'show-detail' : `show-${tab}`}`} data-theme="light">
       <div className="karachi-map-layer" data-glisse-backdrop="">
-        <MapCanvas rows={rows} activeId={activeId} position={position} focus={focus} onView={setLocation} onReady={onReady} onPlace={openPlace} />
+        <MapCanvas rows={rows} activeId={activeId} position={position} focus={focus} onView={setLocation} onReady={onReady} onPlace={openPlace} onCluster={openCluster} />
       </div>
       <header className="map-top">
         <h1 className="map-sr-only">Smart Dining Karachi</h1>
-        <Input className="map-search" size="lg" icon={<Search />} value={term} onValueChange={(value) => { setTerm(value); setActiveId(null); setLimit(30); if (tab === 'cards') setTab('places'); }} placeholder="Search restaurants or neighborhoods" aria-label="Search restaurants or neighborhoods" clearable />
+        <Input className="map-search" size="lg" icon={<Search />} value={term} onValueChange={(value) => { setTerm(value); setActiveId(null); setCluster(null); setLimit(30); if (tab === 'cards') setTab('places'); }} placeholder="Search restaurants or neighborhoods" aria-label="Search restaurants or neighborhoods" clearable />
       </header>
       <div className="map-filters" role="group" aria-label="Place filters">{filters.map(([value, label]) => (
           <Button type="button" key={value} size="sm" variant={filter === value ? 'filled' : 'glass'} aria-pressed={filter === value} onClick={() => chooseFilter(value)}>{label}</Button>
@@ -166,7 +178,8 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
             </div>
           : <section className="map-browse" aria-labelledby="map-places-title">
               <div className="map-panel-heading"><div><h2 id="map-places-title">{heading}</h2><p className="map-secondary">{listing.length} {listing.length === 1 ? 'place' : 'places'}{filter === 'offers' && selected.length ? ' matching your cards' : ''}</p></div>
-                {tab === 'map' && <Button size="sm" onClick={() => chooseTab('places')}>View list</Button>}</div>
+                {cluster ? <Button size="sm" onClick={() => setCluster(null)}>Show nearby</Button>
+                  : tab === 'map' && <Button size="sm" onClick={() => chooseTab('places')}>View list</Button>}</div>
               <div className="map-panel-scroll" ref={panel}>
                 {listing.length ? <ul className="map-place-list">{listing.slice(0, limit).map((row) => <PlaceRow key={row.place.id} row={row} onOpen={openPlace} />)}</ul> : <p className="map-empty">{empty}</p>}
                 {listing.length > limit && <Button onClick={() => setLimit(limit + 30)}>Show more places</Button>}
