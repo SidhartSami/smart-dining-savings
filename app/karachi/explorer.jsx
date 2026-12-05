@@ -159,16 +159,19 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
       </div>
       {locationStatus && <Glass className="map-location-status" role="status">{locationStatus}</Glass>}
       <Glass className="map-panel" variant="regular">
-        <div className="map-panel-scroll" ref={panel}>
-          {tab === 'cards' ? <MapCardPanel cards={catalog.cards} selected={selected} onToggle={(id, checked) => storeCards(checked ? [...selected, id] : selected.filter((item) => item !== id))} onClear={() => storeCards([])} onShowOffers={() => chooseTab('offers')} />
-            : activeRow ? <PlacePanel row={activeRow} cards={catalog.cards} selected={selected} onClose={() => setActiveId(null)} onCards={() => chooseTab('cards')} />
-              : <section aria-labelledby="map-places-title">
-                <div className="map-panel-heading"><div><h2 id="map-places-title">{heading}</h2><p className="map-secondary">{listing.length} {listing.length === 1 ? 'place' : 'places'}{filter === 'offers' && selected.length ? ' matching your cards' : ''}</p></div>
-                  {tab === 'map' && <Button size="sm" onClick={() => chooseTab('places')}>View list</Button>}</div>
+        {tab === 'cards' || activeRow
+          ? <div className="map-panel-scroll" ref={panel}>
+              {tab === 'cards' ? <MapCardPanel cards={catalog.cards} selected={selected} onToggle={(id, checked) => storeCards(checked ? [...selected, id] : selected.filter((item) => item !== id))} onClear={() => storeCards([])} onShowOffers={() => chooseTab('offers')} />
+                : <PlacePanel row={activeRow} cards={catalog.cards} selected={selected} onClose={() => setActiveId(null)} onCards={() => chooseTab('cards')} />}
+            </div>
+          : <section className="map-browse" aria-labelledby="map-places-title">
+              <div className="map-panel-heading"><div><h2 id="map-places-title">{heading}</h2><p className="map-secondary">{listing.length} {listing.length === 1 ? 'place' : 'places'}{filter === 'offers' && selected.length ? ' matching your cards' : ''}</p></div>
+                {tab === 'map' && <Button size="sm" onClick={() => chooseTab('places')}>View list</Button>}</div>
+              <div className="map-panel-scroll" ref={panel}>
                 {listing.length ? <ul className="map-place-list">{listing.slice(0, limit).map((row) => <PlaceRow key={row.place.id} row={row} onOpen={openPlace} />)}</ul> : <p className="map-empty">{empty}</p>}
                 {listing.length > limit && <Button onClick={() => setLimit(limit + 30)}>Show more places</Button>}
-              </section>}
-        </div>
+              </div>
+            </section>}
       </Glass>
       <nav className="map-bottom" aria-label="Dining navigation"><TabBar items={navigation} value={tab} onValueChange={chooseTab} /></nav>
       <div className="map-credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a><span> · </span><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a><span> · </span><a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a></div>

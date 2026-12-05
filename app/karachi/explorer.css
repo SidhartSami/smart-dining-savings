@@ -5,6 +5,8 @@
   --map-edge: #26283c15;
   --lg-fill: var(--map-accent);
   --map-bottom: max(24px, calc(env(safe-area-inset-bottom) + 17px));
+  --sheet-height: clamp(220px, 30%, 340px);
+  --sheet-controls: calc(var(--map-bottom) + 60px);
   position: relative;
   isolation: isolate;
   height: 100dvh;
@@ -27,15 +29,15 @@
 .map-controls { position: absolute; z-index: 3; right: 13px; top: calc(env(safe-area-inset-top) + 106px); display: flex; flex-direction: column; align-items: end; gap: 9px; }
 .map-zoom { display: grid; gap: 4px; justify-items: center; width: 40px; }
 .map-location-status { position: absolute; z-index: 4; inset-inline: 12px; top: calc(env(safe-area-inset-top) + 106px); margin-right: 51px; width: fit-content; max-width: calc(100% - 77px); border-radius: 14px; font-size: .8rem; padding: 8px 12px; }
-.map-panel { position: absolute; z-index: 4; inset-inline: 10px; bottom: calc(var(--map-bottom) + 72px); height: min(200px, 37%); border-radius: 24px; }
-.show-places .map-panel, .show-offers .map-panel, .show-cards .map-panel, .show-detail .map-panel { height: min(570px, calc(100% - var(--map-bottom) - 226px)); }
-.show-offers .map-panel { height: min(320px, calc(100% - var(--map-bottom) - 226px)); }
-.show-detail .map-panel { height: min(465px, calc(100% - var(--map-bottom) - 226px)); }
-.map-panel-scroll { height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: inherit; padding: 14px; scrollbar-width: thin; }
+.map-panel { --lg-glass: #fffef9e0; position: absolute; z-index: 4; inset: auto 0 0; height: var(--sheet-height); border-radius: 28px 28px 0 0; padding-bottom: var(--sheet-controls); }
+.show-places, .show-offers, .show-cards, .show-detail { --sheet-height: min(64%, calc(100% - 115px)); }
+.map-browse { display: flex; flex-direction: column; height: 100%; }
+.map-panel-scroll { height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: inherit; padding: 14px 18px; scrollbar-width: thin; }
+.map-browse .map-panel-scroll { flex: 1; height: auto; padding-top: 0; }
 .map-panel h2, .map-panel h3 { font-family: system-ui, sans-serif; font-weight: 740; letter-spacing: -.035em; }
 .map-panel h2 { font-size: clamp(1.24rem, 3.8vw, 1.63rem); }
 .map-panel h3 { font-size: 1.04rem; }
-.map-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+.map-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding: 14px 18px 8px; }
 .map-secondary { color: var(--map-muted); font-size: .81rem; }
 .map-panel-heading .map-secondary { margin-top: 3px; }
 .map-place-list { margin: 0 0 8px; padding: 0; list-style: none; }
@@ -52,7 +54,7 @@
 .map-empty { color: var(--map-muted); background: #f9f8ff9e; border: 1px dashed #534b6c32; padding: 11px; border-radius: 12px; font-size: .82rem; }
 .map-bottom { position: absolute; z-index: 8; inset-inline: 12px; bottom: var(--map-bottom); display: flex; justify-content: center; pointer-events: none; }
 .map-bottom > .lg-tab-bar[data-icons] { --lg-tab-width: clamp(58px, calc((100vw - 36px) / 4), 77px); pointer-events: auto; flex: none; }
-.map-credits { position: absolute; z-index: 8; inset: auto 10px max(4px, env(safe-area-inset-bottom)) auto; padding: 1px 5px; background: #ffffffd9; border-radius: 4px; color: #33394b; font-size: .65rem; }
+.map-credits { position: absolute; z-index: 8; inset: auto 10px calc(var(--sheet-height) + 4px) auto; padding: 1px 5px; background: #ffffffed; border-radius: 4px; color: #33394b; font-size: .65rem; }
 .map-credits a:hover, .map-place-links a:hover, .map-offer a:hover { text-decoration: underline; }
 .map-place-detail, .map-card-panel { display: grid; gap: 10px; }
 .map-place-detail > button, .map-offers > button { justify-self: start; }
@@ -80,8 +82,8 @@
 @media (min-width: 760px) {
   .map-top { top: 16px; left: 50%; right: auto; width: min(720px, calc(100% - 152px)); transform: translateX(-50%); }
   .map-filters { justify-content: center; }
-  .map-panel, .show-places .map-panel, .show-offers .map-panel, .show-cards .map-panel, .show-detail .map-panel { inset: 151px auto 28px 20px; width: 366px; height: auto; }
-  .map-panel-scroll { padding: 16px; }
+  .map-panel { width: min(660px, calc(100% - 40px)); margin-inline: auto; }
+  .map-panel-heading, .map-panel-scroll { padding-inline: 22px; }
   .map-controls { right: 22px; top: 22px; }
   .map-location-status { top: 22px; left: auto; right: 73px; margin: 0; }
   .map-basemap-notice { top: 28px; left: 405px; }
