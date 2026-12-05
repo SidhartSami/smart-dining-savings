@@ -251,6 +251,7 @@ function formatRecommendation(item, displayOffer) {
     bestOfferCap: offer?.cap ?? null,
     bestOfferDays: offer?.days || '',
     bestOfferTerms: offer?.terms || '',
+    bestOfferCardIds: offer?.cardIds ?? [],
     matchedCardNames,
     matchesUserCard,
     source: offer?.source || place.locationSource || '',

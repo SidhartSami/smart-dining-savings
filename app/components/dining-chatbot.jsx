@@ -19,6 +19,8 @@ import {
 import { ThinkingOrb } from 'thinking-orbs';
 import { brandName } from '../../src/dealicious-brand.js';
 import { photoForPlace } from '../../src/karachi-photos.js';
+import { CardArtwork } from '../karachi/card-artwork.jsx';
+import { PhotoCredit, VenuePhoto } from '../karachi/venue-photo.jsx';
 import { useSpeech } from './use-speech.js';
 import './dining-chatbot.css';
 
@@ -122,18 +124,19 @@ export default function DiningChatbot({
     return 'breathing';
   }, [speech.listening, speech.isSpeaking, phase]);
 
+  const cardsById = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
+  const savedCards = useMemo(() => new Set(savedCardIds), [savedCardIds]);
   const savedCardSummary = useMemo(() => {
     if (!savedCardIds.length) return 'No cards saved yet';
-    const byId = new Map(cards.map((c) => [c.id, c]));
     const names = savedCardIds
-      .map((id) => byId.get(id))
+      .map((id) => cardsById.get(id))
       .filter(Boolean)
       .slice(0, 2)
       .map((c) => `${c.bank} ${c.name}`);
     if (!names.length) return `${savedCardIds.length} cards saved`;
     const extra = savedCardIds.length - names.length;
     return extra > 0 ? `${names.join(', ')} and ${extra} more` : names.join(', ');
-  }, [savedCardIds, cards]);
+  }, [savedCardIds, cardsById]);
 
   const quickPrompts = useMemo(() => {
     if (savedCardIds.length > 0) {
@@ -617,11 +620,12 @@ export default function DiningChatbot({
                       {msg.recommendations.slice(0, 4).map((rec) => {
                         const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${rec.lat},${rec.lon}`;
                         const photo = photoForPlace(rec);
+                        const eligibleCards = rec.bestOfferCardIds ?? [];
+                        const featuredCard = cardsById.get(eligibleCards.find((id) => savedCards.has(id)) ?? eligibleCards[0]);
+                        const cardMatches = featuredCard && savedCards.has(featuredCard.id);
                         return (
                           <div className="sd-rec-card" key={rec.id}>
-                            <div className="sd-rec-thumb" aria-hidden="true">
-                              <img src={photo.src} alt="" loading="lazy" />
-                            </div>
+                            <VenuePhoto photo={photo} className="sd-rec-thumb" sizes="76px" />
                             <div className="sd-rec-content">
                               <div className="sd-rec-top">
                                 <span className="sd-rec-name">{rec.name}</span>
@@ -634,10 +638,10 @@ export default function DiningChatbot({
                                 {rec.area ? ` · ${rec.area}` : ''}
                                 {rec.bestOfferCap ? ` · Cap Rs. ${Number(rec.bestOfferCap).toLocaleString('en-PK')}` : ''}
                               </div>
-                              {rec.matchesUserCard && rec.matchedCardNames?.[0] ? (
-                                <span className="sd-rec-card-match">
-                                  <CreditCard size={13} strokeWidth={1.8} aria-hidden="true" />
-                                  <span>{rec.matchedCardNames[0]}</span>
+                              {featuredCard ? (
+                                <span className={`sd-rec-eligible-card${cardMatches ? ' sd-rec-card-match' : ''}`}>
+                                  <CardArtwork card={featuredCard} />
+                                  <span>{cardMatches ? 'Matches ' : ''}{featuredCard.bank} · {featuredCard.name}</span>
                                 </span>
                               ) : rec.bestOfferIssuer ? (
                                 <div className="sd-rec-meta">{rec.bestOfferIssuer}</div>
@@ -664,6 +668,7 @@ export default function DiningChatbot({
                                 </a>
                               </div>
                             </div>
+                            <div className="sd-rec-photo-credit"><PhotoCredit photo={photo} /></div>
                           </div>
                         );
                       })}

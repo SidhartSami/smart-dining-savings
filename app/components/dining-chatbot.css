@@ -406,10 +406,9 @@
   position: relative;
 }
 
-.sd-rec-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.sd-rec-photo-credit {
+  grid-column: 1 / -1;
+  line-height: 1.1;
 }
 
 .sd-rec-content {
@@ -455,11 +454,20 @@
   line-height: 1.35;
 }
 
-.sd-rec-card-match {
+.sd-rec-eligible-card {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.sd-rec-eligible-card .card-artwork {
+  flex: none;
+  width: 38px;
+}
+
+.sd-rec-card-match {
   color: var(--accent);
   font-weight: 600;
 }
