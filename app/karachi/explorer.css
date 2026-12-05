@@ -54,7 +54,7 @@
 .map-rate { color: #4c32ab; background: #e9e2fc; border-radius: 999px; font-size: .68rem; font-weight: 750; padding: 3px 7px; white-space: nowrap; }
 .map-empty { color: var(--map-muted); background: #f9f8ff9e; border: 1px dashed #534b6c32; padding: 11px; border-radius: 12px; font-size: .82rem; }
 .map-bottom { position: absolute; z-index: 8; inset-inline: 12px; bottom: var(--map-bottom); display: flex; justify-content: center; pointer-events: none; }
-.map-bottom > * { pointer-events: auto; width: min(100%, 370px); }
+.map-bottom > .lg-tab-bar[data-icons] { --lg-tab-width: clamp(58px, calc((100vw - 36px) / 4), 77px); pointer-events: auto; flex: none; }
 .map-credits { position: absolute; z-index: 8; inset: auto 10px max(4px, env(safe-area-inset-bottom)) auto; padding: 1px 5px; background: #ffffffd9; border-radius: 4px; color: #33394b; font-size: .65rem; }
 .map-credits a:hover, .map-place-links a:hover, .map-offer a:hover { text-decoration: underline; }
 .map-place-detail, .map-card-panel { display: grid; gap: 10px; }
@@ -87,5 +87,4 @@
   .map-controls { right: 22px; top: 22px; }
   .map-location-status { top: 22px; left: auto; right: 73px; margin: 0; }
   .map-basemap-notice { top: 28px; left: 405px; }
-  .map-bottom { left: 396px; right: 15px; }
 }
