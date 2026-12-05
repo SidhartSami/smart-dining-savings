@@ -12,4 +12,15 @@ export const merchantPlaces = [
     locationSource: 'https://www.insidekarachi.com/listing/mizaaj-restaurant',
     website: 'https://mizaajrestaurant.com/contact-us/',
   },
+  {
+    id: 'merchant/ooko-shah-faisal',
+    name: 'Ooko Pizza',
+    category: 'fast_food',
+    lat: 24.882938,
+    lon: 67.145863,
+    area: 'Shah Faisal Colony',
+    address: 'Block 2, near Hafiz Nimko',
+    cuisine: 'pizza',
+    locationSource: 'https://www.cybo.com/PK/lyari/pizza',
+  },
 ];

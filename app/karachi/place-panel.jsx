@@ -9,7 +9,7 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
   const { place, offers, distance } = row;
   const cardNames = new Map(cards.map((card) => [card.id, card.name]));
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
-  const reference = place.website || `https://www.openstreetmap.org/${place.id}`;
+  const reference = place.website || place.locationSource || `https://www.openstreetmap.org/${place.id}`;
 
   return (
     <article className="map-place-detail" aria-labelledby="place-title">
@@ -24,7 +24,7 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
       {place.hours && <p className="map-secondary"><CalendarDays size={16} aria-hidden="true" /> {place.hours}</p>}
       <div className="map-place-links">
         <a href={directions} target="_blank" rel="noreferrer"><Navigation size={16} aria-hidden="true" /> Directions</a>
-        <a href={reference} target="_blank" rel="noreferrer">{place.website ? 'Restaurant website' : 'OpenStreetMap'} <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <a href={reference} target="_blank" rel="noreferrer">{place.website ? 'Restaurant website' : place.locationSource ? 'Location source' : 'OpenStreetMap'} <ArrowUpRight size={15} aria-hidden="true" /></a>
       </div>
       <section className="map-offers" aria-labelledby="card-offers-title">
         <h3 id="card-offers-title"><Tag size={17} aria-hidden="true" /> Card offers</h3>
