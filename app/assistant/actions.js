@@ -28,9 +28,7 @@ export async function askAssistant(previous, form) {
   const selected = [...new Set(form.getAll('card'))];
   const mentioned = mentionedCards(question, catalog.cards);
   const active = new Set(catalog.cards.map(({ id }) => id));
-  const priorCards = Array.isArray(previous?.cardProductIds) ? previous.cardProductIds : [];
-  const cardProductIds = (mentioned.length ? mentioned : selected.length ? selected : priorCards)
-    .filter((id) => active.has(id));
+  const cardProductIds = (mentioned.length ? mentioned : selected).filter((id) => active.has(id));
   const local = parseQuestion(question, catalog, currentDate);
   const model = form.get('model') === '1' && await modelAllowance(account)
     ? await modelFilters(question, catalog.restaurants, currentDate) : null;

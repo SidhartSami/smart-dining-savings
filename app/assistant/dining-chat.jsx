@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { ArrowUp, Sparkles } from 'lucide-react';
 import { dateLabel, money } from '../../src/display.js';
 import DealResults from '../components/deal-results.jsx';
@@ -12,7 +12,10 @@ export default function DiningChat({ cards, saved, canUseModel }) {
   const [state, action, pending] = useActionState(askAssistant, initial);
   const [question, setQuestion] = useState('');
   const [model, setModel] = useState(false);
-  const selectedDefault = saved.length ? saved : [];
+  const [selected, setSelected] = useState(saved);
+  useEffect(() => {
+    if (state.cardProductIds) setSelected(state.cardProductIds);
+  }, [state.cardProductIds]);
   const example = 'Italian dinner in Gulberg under Rs. 4,500 with Summit Bank Signature.';
   const criteria = state.criteria;
   const applied = criteria ? [
@@ -28,7 +31,9 @@ export default function DiningChat({ cards, saved, canUseModel }) {
       <label>Your dining request<textarea rows={3} name="question" value={question} onChange={(event) => setQuestion(event.target.value)} minLength={3} maxLength={500} required placeholder="Where would you like to eat?" /></label>
       <div className="actions"><button className="button outline small" type="button" onClick={() => setQuestion(example)}>Use an example</button></div>
       <fieldset className="card-picker"><legend>Cards to use</legend>
-        {cards.map((card) => <label className="card-option" key={card.id}><input type="checkbox" name="card" value={card.id} defaultChecked={selectedDefault.includes(card.id)} /><span><strong>{card.bank}</strong>{' '}{card.name}</span></label>)}
+        {cards.map((card) => <label className="card-option" key={card.id}><input type="checkbox" name="card" value={card.id} checked={selected.includes(card.id)} onChange={(event) => {
+          setSelected(event.target.checked ? [...selected, card.id] : selected.filter((id) => id !== card.id));
+        }} /><span><strong>{card.bank}</strong>{' '}{card.name}</span></label>)}
       </fieldset>
       {canUseModel && <label className="check-line"><input type="checkbox" name="model" value="1" checked={model} onChange={(event) => setModel(event.target.checked)} /> Send this request to OpenAI to interpret it</label>}
       <button className="button" type="submit" disabled={pending}>{pending ? 'Checking offers…' : 'Find dining deals'} <ArrowUp size={17} aria-hidden="true" /></button>
