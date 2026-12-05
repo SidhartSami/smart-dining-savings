@@ -71,3 +71,9 @@ Live bank verification, payments, QR redemption, and push notifications require 
 - [PGlite](https://pglite.dev/docs/)
 - [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses)
 - Photos from Unsplash. [Dining room](https://images.unsplash.com/photo-1517248135467-4c7edcad34c4), [Italian](https://images.unsplash.com/photo-1579751626657-72bc17010498), [South Asian](https://images.unsplash.com/photo-1546833999-b9f581a1996d), [steak](https://images.unsplash.com/photo-1558030006-450675393462), [noodles](https://images.unsplash.com/photo-1569718212165-3a8278d5f624), [café](https://images.unsplash.com/photo-1521017432531-fbd92d768814), [seafood](https://images.unsplash.com/photo-1510130387422-82bed34b37e9)
+
+## Card and dining artwork
+
+My Cards and bank offers use original, labeled illustrations. The PNGs live in `public/card-art`. Run `npm run artwork:cards` after adding a card product. Some products include links to the issuer site to view the official design.
+
+Restaurant and brand offer photos use credited archives when available and labeled illustrative photos elsewhere. [Photo credits and licenses](public/karachi-photos/README.md)
