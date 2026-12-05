@@ -154,6 +154,11 @@
   transition: transform 140ms var(--ease-out), background-color 160ms ease;
 }
 
+.sd-saved-chip .sd-saved-card-artwork {
+  flex: none;
+  width: 38px;
+}
+
 .sd-saved-chip--action:active {
   transform: scale(0.97);
 }
@@ -382,7 +387,6 @@
 
 .sd-offer-card-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
   padding: 10px 12px;
@@ -397,11 +401,20 @@
   color: var(--deep);
 }
 
-.sd-offer-card-row svg {
-  color: var(--green);
+.sd-offer-card-row .sd-offer-card-artwork {
+  flex: none;
+  width: 56px;
+}
+
+.sd-offer-card-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sd-offer-card-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }

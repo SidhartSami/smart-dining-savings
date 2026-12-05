@@ -15,6 +15,7 @@ import { buildHomeFeed } from '../../src/home-feed.js';
 import { discountLabel, foodLabels } from '../../src/karachi-map.js';
 import { photoForPlace } from '../../src/karachi-photos.js';
 import BrandLogo from '../components/brand-logo.jsx';
+import { CardArtwork } from './card-artwork.jsx';
 import { PhotoCredit, VenuePhoto } from './venue-photo.jsx';
 import './home-feed.css';
 
@@ -60,6 +61,7 @@ export default function HomeFeed({
     () => savedCardIds.map((id) => cardById.get(id)).filter(Boolean),
     [savedCardIds, cardById],
   );
+  const savedCardSet = useMemo(() => new Set(savedCardIds), [savedCardIds]);
 
   const feed = useMemo(
     () =>
@@ -138,7 +140,7 @@ export default function HomeFeed({
           <div className="sd-feed-cards-strip" aria-label="Saved cards">
             {savedCardObjects.slice(0, 4).map((card) => (
               <span key={card.id} className="sd-saved-chip">
-                <CreditCard size={14} strokeWidth={1.65} aria-hidden="true" />
+                <CardArtwork card={card} className="sd-saved-card-artwork" />
                 <span>{card.bank} {card.name}</span>
               </span>
             ))}
@@ -223,12 +225,13 @@ export default function HomeFeed({
         {feed.items.length > 0 ? (
           <div className="sd-feed-grid">
             {feed.items.map((item) => {
-              const { place, distance, bestOffer, matchesUserCard, matchedCardNames, allOffersCount } = item;
+              const { place, distance, bestOffer, matchesUserCard, allOffersCount } = item;
               const photo = photoForPlace(place);
               const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
-              const cardDisplay = matchesUserCard
-                ? matchedCardNames[0] || bestOffer.issuer || 'Your saved card'
-                : bestOffer.issuer || 'Bank card offer';
+              const eligibleCards = (bestOffer.cardIds ?? []).map((id) => cardById.get(id)).filter(Boolean);
+              const featuredCard = eligibleCards.find((card) => savedCardSet.has(card.id)) ?? eligibleCards[0];
+              const cardDisplay = featuredCard ? `${featuredCard.bank} ${featuredCard.name}` : bestOffer.issuer || 'Merchant offer';
+              const extraCards = Math.max(0, eligibleCards.length - 1);
 
               return (
                 <article
@@ -268,16 +271,15 @@ export default function HomeFeed({
                   <div
                     className={`sd-offer-card-row ${matchesUserCard ? 'sd-offer-card-row--matched' : ''}`}
                   >
-                    <CreditCard size={15} strokeWidth={1.65} aria-hidden="true" />
-                    <span>{matchesUserCard ? `Matches ${cardDisplay}` : cardDisplay}</span>
-                    {bestOffer.cap ? (
-                      <span className="sd-offer-card-extra">
-                        · Cap Rs. {Number(bestOffer.cap).toLocaleString('en-PK')}
-                      </span>
-                    ) : null}
-                    {bestOffer.days ? (
-                      <span className="sd-offer-card-extra">· {bestOffer.days}</span>
-                    ) : null}
+                    {featuredCard && <CardArtwork card={featuredCard} className="sd-offer-card-artwork" />}
+                    <div className="sd-offer-card-copy">
+                      <strong>{matchesUserCard ? `Matches ${cardDisplay}` : cardDisplay}</strong>
+                      <div className="sd-offer-card-extra">
+                        {extraCards > 0 && <span>+{extraCards} eligible {extraCards === 1 ? 'card' : 'cards'}</span>}
+                        {bestOffer.cap ? <span>Cap Rs. {Number(bestOffer.cap).toLocaleString('en-PK')}</span> : null}
+                        {bestOffer.days && <span>{bestOffer.days}</span>}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="sd-offer-footer">
