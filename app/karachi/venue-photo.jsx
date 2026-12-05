@@ -2,6 +2,7 @@
 
 import { ImageIcon } from 'lucide-react';
 import Image from 'next/image';
+import './venue-photo.css';
 
 export function VenuePhoto({ photo, className = '', decorative = false, sizes }) {
   return (

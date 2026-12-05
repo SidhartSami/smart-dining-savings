@@ -2,6 +2,7 @@
 
 import { CreditCard } from 'lucide-react';
 import { cardArtworkPath } from '../../src/card-artwork.js';
+import './card-artwork.css';
 
 export function CardArtwork({ card, className = '' }) {
   const path = cardArtworkPath(card.id);

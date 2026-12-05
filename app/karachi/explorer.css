@@ -264,60 +264,6 @@
   }
 }
 
-.venue-photo {
-  display: grid;
-  position: relative;
-  place-items: center;
-  overflow: hidden;
-  background: var(--mint);
-  color: var(--green);
-}
-
-.venue-photo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.venue-photo img[hidden] {
-  display: none;
-}
-
-.venue-photo-thumb {
-  width: 48px;
-  height: 41px;
-  border-radius: 8px;
-}
-
-.venue-photo-hero {
-  width: 100%;
-  height: clamp(112px, 22vh, 195px);
-  border-radius: 14px;
-}
-
-.venue-photo-offer {
-  height: 112px;
-  border-radius: 10px;
-}
-
-.venue-photo-figure {
-  display: grid;
-  margin: 0;
-  gap: 4px;
-}
-
-.venue-photo-credit {
-  color: var(--map-muted);
-  font-size: 0.6875rem;
-}
-
-.venue-photo-credit a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .map-place-identity {
   display: grid;
   min-width: 0;
@@ -697,30 +643,6 @@
   font-weight: 500;
   line-height: 1.3;
   overflow-wrap: anywhere;
-}
-
-.card-artwork {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 76px;
-  aspect-ratio: 8 / 5;
-  border-radius: 6px;
-  background: linear-gradient(155deg, #21372e, #12211b);
-  color: #f6f7f2;
-}
-
-.card-artwork img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: inherit;
-}
-
-.card-artwork img[hidden] {
-  display: none;
 }
 
 .map-issuer-link {

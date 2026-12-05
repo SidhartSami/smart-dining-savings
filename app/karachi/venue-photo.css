@@ -1,0 +1,53 @@
+.venue-photo {
+  display: grid;
+  position: relative;
+  place-items: center;
+  overflow: hidden;
+  background: var(--mint);
+  color: var(--green);
+}
+
+.venue-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.venue-photo img[hidden] {
+  display: none;
+}
+
+.venue-photo-thumb {
+  width: 48px;
+  height: 41px;
+  border-radius: 8px;
+}
+
+.venue-photo-hero {
+  width: 100%;
+  height: clamp(112px, 22vh, 195px);
+  border-radius: 14px;
+}
+
+.venue-photo-offer {
+  height: 112px;
+  border-radius: 10px;
+}
+
+.venue-photo-figure {
+  display: grid;
+  margin: 0;
+  gap: 4px;
+}
+
+.venue-photo-credit {
+  color: var(--map-muted, var(--muted));
+  font-size: 0.6875rem;
+}
+
+.venue-photo-credit a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
