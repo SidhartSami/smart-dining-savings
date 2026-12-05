@@ -11,6 +11,7 @@ const issuerPages = [
   [/allied bank/i, /visa premium debit/i, 'https://www.abl.com/personal/cards/debit-cards/visa-premium-debit-card/'],
   [/bank alfalah/i, /visa platinum credit/i, 'https://www.bankalfalah.com/personal-banking/credit-cards/visa-platinum-credit-card/'],
   [/bank alfalah/i, /american express gold/i, 'https://www.bankalfalah.com/personal-banking/credit-cards/american-express-gold-credit-card/'],
+  [/bank al habib/i, /debit/i, 'https://www.bankalhabib.com/cards'],
 ];
 
 export function issuerArtworkPage(card) {
