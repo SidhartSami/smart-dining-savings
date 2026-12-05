@@ -39,7 +39,7 @@ export async function loadCatalog(accountId = null, date = today()) {
 const contains = (value, query) => value.toLowerCase().includes(query.toLowerCase());
 
 export function diningResults(catalog, filters) {
-  const { search = '', city = '', cuisine = '', area = '', subtotal, budget, date = today(),
+  const { search = '', city = '', cuisine = '', area = '', subtotal, budget, partySize = 1, date = today(),
     cardProductIds = catalog.saved, onlyDeals = false } = filters;
   const weekday = new Date(date).getUTCDay();
   return catalog.restaurants
@@ -51,7 +51,7 @@ export function diningResults(catalog, filters) {
     .map((restaurant) => {
       const deals = compareDeals({
         branch: restaurant, offers: restaurant.offers, cardProductIds,
-        subtotal: subtotal ?? restaurant.price, diningDate: date,
+        subtotal: subtotal ?? restaurant.price * partySize, diningDate: date,
       }).filter((deal) => budget === undefined || deal.estimatedTotal <= budget);
       const liveOffers = restaurant.offers.filter((offer) =>
         offer.startsOn <= date && offer.endsOn >= date && offer.weekdays.includes(weekday));
