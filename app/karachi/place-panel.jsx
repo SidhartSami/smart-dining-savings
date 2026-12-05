@@ -4,12 +4,13 @@ import { ArrowLeft, ArrowUpRight, CalendarDays, CreditCard, MapPin, Navigation, 
 import { Button } from 'glisse';
 import { dateLabel, money } from '../../src/display.js';
 import { discountLabel, foodLabels } from '../../src/karachi-map.js';
-import { photoForPlace } from '../../src/karachi-photos.js';
+import { photoForOffer, photoForPlace } from '../../src/karachi-photos.js';
+import { CardArtwork } from './card-artwork.jsx';
 import { PhotoCredit, VenuePhoto } from './venue-photo.jsx';
 
 export function PlacePanel({ row, cards, selected, onClose, onCards }) {
   const { place, offers, distance } = row;
-  const cardNames = new Map(cards.map((card) => [card.id, card.name]));
+  const cardsById = new Map(cards.map((card) => [card.id, card]));
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
   const reference = place.website || place.locationSource || `https://www.openstreetmap.org/${place.id}`;
   const sourceText = place.website ? 'Restaurant website' : reference.includes('peekaboo.guru') ? 'Peekaboo Guru' : place.locationSource ? 'Location source' : 'OpenStreetMap';
@@ -35,9 +36,18 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
       <section className="map-offers" aria-labelledby="card-offers-title">
         <h3 id="card-offers-title"><Tag size={17} aria-hidden="true" /> Card offers</h3>
         {offers.length > 0 ? offers.map((offer) => {
-          const cardsText = offer.cardIds.map((id) => cardNames.get(id)).filter(Boolean).join(', ');
+          const matchingCards = offer.cardIds.map((id) => cardsById.get(id)).filter(Boolean);
+          const cardsText = matchingCards.map((card) => card.name).join(', ');
+          const offerPhoto = matchingCards.length ? null : photoForOffer(offer, place);
           return (
             <article className="map-offer" key={offer.id}>
+              {offerPhoto ? <figure className="venue-photo-figure map-offer-figure">
+                <VenuePhoto photo={offerPhoto} className="venue-photo-offer" sizes="(max-width: 760px) 100vw, 616px" />
+                <figcaption><PhotoCredit photo={offerPhoto} /></figcaption>
+              </figure> : <div className="map-offer-art" aria-hidden="true">
+                {matchingCards.slice(0, 3).map((card) => <CardArtwork key={card.id} card={card} />)}
+                {matchingCards.length > 3 && <span>+{matchingCards.length - 3}</span>}
+              </div>}
               <div><strong>{discountLabel(offer)}</strong>{offer.cap && <span>Max {money(offer.cap * 100)}</span>}</div>
               <p>{cardsText ? `${offer.issuer} · ${cardsText}` : `${offer.issuer} · Brand offer`}</p>
               {offer.days && <p>{offer.days} only</p>}

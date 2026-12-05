@@ -71,6 +71,11 @@
 .map-offers { display: grid; gap: 8px; border-top: 1px solid var(--map-edge); padding-top: 12px; margin-top: 4px; }
 .map-offer { display: grid; gap: 4px; padding: 10px; background: #faf9ffbd; border-radius: 13px; border: 1px solid var(--map-edge); font-size: .78rem; }
 .map-offer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.map-offer-figure { margin: 0 0 3px; }
+.venue-photo-offer { height: 112px; border-radius: 9px; }
+.map-offer-art { margin-bottom: 3px; }
+.map-offer-art .card-artwork { width: 63px; }
+.map-offer-art > span:last-child:not(.card-artwork) { color: var(--map-muted); padding-inline: 3px; }
 .map-offer strong { color: #5136b4; font-size: .95rem; }
 .map-card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .map-card-title span { border-radius: 999px; background: #eee7ff; color: #4d35ae; padding: 4px 9px; font-size: .75rem; font-weight: 700; }
