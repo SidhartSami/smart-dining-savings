@@ -4,9 +4,10 @@ import { today } from '../src/display.js';
 import { packMapCatalog } from '../src/map-catalog.js';
 
 const catalog = packMapCatalog();
+const allowedTabs = ['feed', 'map', 'places', 'offers', 'chat', 'cards', 'onboarding'];
 
 export default async function Home({ searchParams }) {
   const { tab } = await searchParams;
-  const startTab = ['places', 'offers', 'cards'].includes(tab) ? tab : 'map';
+  const startTab = allowedTabs.includes(tab) ? tab : 'feed';
   return <KarachiExplorer key={startTab} catalog={catalog} date={today()} startTab={startTab} />;
 }
