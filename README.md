@@ -1,46 +1,63 @@
 # Smart Dining & Savings
 
-Smart Dining helps diners decide where to eat, which card to use, and what they can expect to pay. The first commit provides a local Express API with fictional Pakistani restaurants, card products, and offers.
+A responsive Next.js app for discovering restaurants, matching bank card offers, and estimating the bill before dining.
 
-## Try the demo
+## Run locally
 
 Use Node.js 22 or later.
 
 ```sh
 npm ci
+npm run dev
+```
+
+Open [Smart Dining locally](http://localhost:3000). The local database starts on first use and persists under `.data/postgres`. It includes fictional restaurants and card products. You can try discovery, Best Deals, and the dining assistant without signing in.
+
+To try a bill comparison, select **Olive Table**, enter **Rs. 5,000**, and compare **Crescent Bank Platinum Credit** and **Summit Bank Signature Debit**. The capped 30% offer leaves an estimated Rs. 4,725 bill. The 20% offer leaves an estimated Rs. 4,200 bill and ranks first.
+
+## Account workflows
+
+| Role | What you can do |
+| --- | --- |
+| Diner | Save card products and preferences, browse personalized matches, compare bills, save favorite restaurants, and record actual savings. |
+| Restaurant partner | Submit branch listings, add and edit card offers, and pause offers. New and edited listings and offers go through admin review. |
+| Administrator | Publish or hide listings, review offer terms, and add or deactivate bank card products. |
+
+To create an administrator, copy `.env.example` to `.env.local`, set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then run `npm run admin:create` before starting the embedded database server. Use a unique password of at least 10 characters. For an existing local server, stop it before running the command and restart it afterward so the embedded database has one writer.
+
+## Configuration
+
+| Setting | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Use a PostgreSQL server instead of local PGlite. Use server PostgreSQL for multi-instance hosting. |
+| `DINING_DATA_DIR` | Override the data directory for the local single-process database. |
+| `DEMO_DATA` | Use `1` to seed fictional listings and `0` to start with an empty catalog. Demo data is on by default for the embedded database and off for a PostgreSQL server. |
+| `SECURE_COOKIES` | Set to `1` when serving behind HTTPS. It defaults on for a configured `DATABASE_URL`. |
+| `OPENAI_API_KEY` | Optionally allow signed-in users to send their questions to OpenAI for filter extraction. The included keyword interpreter works without a key. |
+| `OPENAI_DINING_MODEL` | Override the optional model for filter extraction. |
+
+The app uses email/password accounts with hashed passwords and server-side sessions. It saves card product IDs only. The assistant uses the published offer catalog and the same calculator as Best Deals. The optional model receives the question and public location and cuisine names.
+
+## Offer estimates and API
+
+Each estimate uses one card offer and applies the percentage to the subtotal subject to the maximum discount. It then calculates service on the discounted subtotal and tax on that subtotal plus service. Diner-facing results include the terms and give diners an estimate to confirm at the restaurant.
+
+- `GET /api/catalog` returns published branches and available card products.
+- `POST /api/deals/compare` accepts `cardProductIds`, `subtotal`, and `diningDate` (YYYY-MM-DD). Optional filters include `branchId`, `city`, `area`, `cuisine`, and `budget`. API currency amounts use integer paisa.
+
+## Verify
+
+```sh
 npm test
+npm run build
 npm start
 ```
 
-Open `http://127.0.0.1:3000/api/catalog` to browse demo branches and card product IDs. In a second terminal, compare both cards for a Rs. 5,000 meal:
+Live bank verification, payments, QR redemption, and push notifications require separate integrations.
 
-```sh
-node -e "fetch('http://127.0.0.1:3000/api/deals/compare', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cardProductIds:['demo-platinum','demo-signature'],subtotal:500000,diningDate:'2026-12-05',area:'Gulberg',cuisine:'Italian',budget:450000})}).then(r=>r.json()).then(r=>console.dir(r,{depth:null}))"
-```
+## References
 
-The 20% offer ranks first. It takes Rs. 1,000 off the subtotal and leaves an estimated Rs. 4,200 bill after service. The 30% offer caps the discount at Rs. 500 and leaves an estimated Rs. 4,725 bill, so the Rs. 4,500 budget excludes it. Remove the budget to see both offers.
-
-## API behavior
-
-- `GET /api/catalog` returns branches and supported card products. `POST /api/deals/compare` matches selected products to branch-specific offers using the dining date, eligible weekdays, and minimum spend.
-- Enter all monetary amounts as integer paisa. The demo evaluates one offer per bill. It applies the capped discount to the subtotal, calculates service on the discounted amount, then calculates tax on the discounted subtotal plus service. Real offers need configurable terms for the applicable calculation order.
-- Filter by branch, area, cuisine, or final payable budget. Results show the discount, estimated total, and estimated savings against the same bill without an offer.
-- Card product IDs represent cards diners say they hold. Checkout eligibility and final charges are confirmed at the restaurant.
-
-## MVP roadmap
-
-| Area | First release |
-| --- | --- |
-| Diner accounts | Add Firebase Auth and a Flutter card selector backed by a bank and card-product catalog. Store card-product IDs only and keep payment credentials out of the app. |
-| Restaurant onboarding | Let verified restaurant staff manage branch-specific offers and terms. Store roles, branches, offers, and offer verification dates in PostgreSQL. Give admins a review and suspension queue. |
-| Discover | Add restaurant search and filters for location, cuisine, and budget. Start with preference-based ranking, then evaluate Python and scikit-learn once there is enough opt-in interaction data. |
-| Best Deals | Use the comparison engine for multi-card savings and bill estimates. Show terms, validity, source, and last verification date with each live offer. |
-| Dining Assistant | Translate dining requests into structured filters. Use the same offer data and comparison engine as Best Deals, cite the returned offer terms, and surface missing inputs when needed. |
-
-Pilot in one city with a small restaurant catalog. Track how recently offers were verified and how often diners report rejected offers. Consider savings history, QR redemption, notifications, a group dining optimizer, and bank or POS integration after the pilot.
-
-## GitHub references
-
-- Use the Compass sample to guide separation of Flutter views, view models, and data access. [Flutter samples](https://github.com/flutter/samples)
-- Use the authentication sample to guide sign-in and local emulator setup. [Firebase Authentication quickstart](https://github.com/firebase/quickstart-flutter/tree/main/authentication)
-- Use Friendly Eats as a reference for restaurant discovery and filter interactions. [Firebase Friendly Eats sample](https://github.com/firebase/quickstart-flutter/tree/main/firestore)
+- [Next.js App Router](https://nextjs.org/docs/app)
+- [PGlite](https://pglite.dev/docs/)
+- [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses)
+- Photos from Unsplash. [Dining room](https://images.unsplash.com/photo-1517248135467-4c7edcad34c4), [Italian](https://images.unsplash.com/photo-1579751626657-72bc17010498), [South Asian](https://images.unsplash.com/photo-1546833999-b9f581a1996d), [steak](https://images.unsplash.com/photo-1558030006-450675393462), [noodles](https://images.unsplash.com/photo-1569718212165-3a8278d5f624), [café](https://images.unsplash.com/photo-1521017432531-fbd92d768814), [seafood](https://images.unsplash.com/photo-1510130387422-82bed34b37e9)
