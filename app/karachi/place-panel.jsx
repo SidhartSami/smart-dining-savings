@@ -34,7 +34,7 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
             <p>{offer.issuer} · {offer.cardIds.map((id) => cardNames.get(id)).join(', ')}</p>
             {offer.days && <p>{offer.days} only</p>}
             {offer.terms && <p>{offer.terms}</p>}
-            <p className="map-secondary">{offer.endsOn ? `Through ${dateLabel(offer.endsOn)}` : 'End date unpublished'}. {!offer.branchConfirmed && 'Confirm participation with this branch.'}</p>
+            <p className="map-secondary">{offer.publishedOn && `Published ${dateLabel(offer.publishedOn)}. `}{offer.endsOn ? `Through ${dateLabel(offer.endsOn)}` : 'End date unpublished'}. {!offer.branchConfirmed && 'Confirm participation with this branch.'}</p>
             <a href={offer.source} target="_blank" rel="noreferrer">{offer.sourceLabel ?? 'Bank notice'} <ArrowUpRight size={14} aria-hidden="true" /></a>
           </article>
         )) : <p className="map-empty">{selected.length && place.offers.length
