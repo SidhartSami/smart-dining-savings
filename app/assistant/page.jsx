@@ -1,15 +1,18 @@
-import { loadCatalog } from '../../src/catalog.js';
+import { getCachedCatalog } from '../../src/chat-retrieval.js';
+import { rows } from '../../src/db.js';
+import { today } from '../../src/display.js';
 import { currentAccount } from '../../src/session.js';
-import DiningChat from './dining-chat.jsx';
+import AssistantClient from './assistant-client.jsx';
 
-export const metadata = { title: 'Dining Assistant' };
+export const metadata = { title: 'Dining Concierge' };
 
 export default async function AssistantPage() {
+  const catalog = getCachedCatalog();
   const account = await currentAccount();
-  const catalog = await loadCatalog(account?.id);
-  return <section className="wrap page-section">
-    <div className="page-heading"><h1>Dining Assistant</h1><p>Ask in your own words. Include a city or neighborhood, cuisine, party size, and budget, then follow up to refine the results.</p></div>
-    <DiningChat cards={catalog.cards} saved={catalog.saved} canUseModel={Boolean(account && process.env.OPENAI_API_KEY)} />
-    <p className="subtle">Recommendations use published offers and the same bill calculator as Best Deals.</p>
-  </section>;
+  let initialSaved = [];
+  if (account) {
+    const saved = await rows('SELECT card_id FROM saved_cards WHERE account_id = $1', [account.id]);
+    initialSaved = saved.map((row) => row.card_id);
+  }
+  return <AssistantClient cards={catalog.cards} initialSaved={initialSaved} date={today()} />;
 }
