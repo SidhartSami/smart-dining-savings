@@ -1,6 +1,6 @@
 export const brandName = 'Dealicious';
 export const brandImage = '/brand/dealicious-wordmark-white.png';
-export const brandSurface = '#174133';
+export const brandSurface = '#ff541c';
 export const wordmarkImageSize = { width: 2166, height: 726 };
 
 // Viewport bounds include a few transparent pixels around the supplied artwork.
