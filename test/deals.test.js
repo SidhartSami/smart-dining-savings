@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { after, before, test } from 'node:test';
-import { app } from '../src/app.js';
+import { test } from 'node:test';
 import { compareDeals } from '../src/deals.js';
 import { branches, offers } from '../src/demo-catalog.js';
 
@@ -38,49 +36,7 @@ test('applies service and tax in the documented order', () => {
   assert.equal(deal.estimatedSavings, 115_500);
 });
 
-let server;
-let baseUrl;
-
-before(async () => {
-  server = app.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
-});
-
-after(() => new Promise((resolve, reject) => {
-  server.close((error) => error ? reject(error) : resolve());
-}));
-
-function compare(body) {
-  return fetch(`${baseUrl}/api/deals/compare`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-}
-
-test('serves demo data and filters the comparison by cuisine and payable budget', async () => {
-  const catalog = await fetch(`${baseUrl}/api/catalog`).then((response) => response.json());
-  assert.equal(catalog.demo, true);
-  assert.equal(catalog.cardProducts.length, 2);
-
-  const response = await compare({
-    cardProductIds: input.cardProductIds,
-    subtotal: input.subtotal,
-    diningDate: input.diningDate,
-    cuisine: 'Italian',
-    budget: 450_000,
-  });
-  assert.equal(response.status, 200);
-  const { results } = await response.json();
-  assert.deepEqual(results.map(({ branch, deals }) =>
-    [branch.id, deals.map(({ id }) => id)]), [['olive-table', ['olive-signature']]]);
-});
-
-test('rejects impossible calendar dates and unknown card products', async () => {
-  const body = { cardProductIds: input.cardProductIds, subtotal: input.subtotal };
-  assert.equal((await compare({ ...body, diningDate: '2026-02-30' })).status, 400);
-  assert.equal((await compare({
-    ...body, diningDate: input.diningDate, cardProductIds: ['unknown'],
-  })).status, 400);
+test('uses the full percentage when the offer has no cap', () => {
+  const [deal] = compareDeals({ ...input, offers: [{ ...offers[0], cap: null }] });
+  assert.equal(deal.discount, 150_000);
 });

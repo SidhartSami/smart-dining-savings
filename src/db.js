@@ -29,9 +29,13 @@ async function connect() {
     };
   } else {
     const { PGlite } = await import('@electric-sql/pglite');
-    const directory = path.resolve(process.env.DINING_DATA_DIR || '.data');
-    await mkdir(directory, { recursive: true });
-    db = await PGlite.create(path.join(directory, 'postgres'));
+    if (process.env.DINING_DATA_DIR === 'memory://') {
+      db = await PGlite.create('memory://');
+    } else {
+      const directory = path.resolve(process.env.DINING_DATA_DIR || '.data');
+      await mkdir(directory, { recursive: true });
+      db = await PGlite.create(path.join(directory, 'postgres'));
+    }
   }
 
   await db.transaction(async (tx) => {

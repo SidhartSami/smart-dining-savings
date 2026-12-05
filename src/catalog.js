@@ -45,9 +45,9 @@ export function diningResults(catalog, filters) {
   return catalog.restaurants
     .filter((restaurant) =>
       (!search || contains(`${restaurant.name} ${restaurant.area} ${restaurant.city} ${restaurant.cuisine}`, search)) &&
-      (!city || restaurant.city === city) &&
-      (!area || contains(restaurant.area, area)) &&
-      (!cuisine || restaurant.cuisine === cuisine))
+      (!city || restaurant.city.toLowerCase() === city.toLowerCase()) &&
+      (!area || restaurant.area.toLowerCase() === area.toLowerCase()) &&
+      (!cuisine || restaurant.cuisine.toLowerCase() === cuisine.toLowerCase()))
     .map((restaurant) => {
       const deals = compareDeals({
         branch: restaurant, offers: restaurant.offers, cardProductIds,
@@ -63,6 +63,7 @@ export function diningResults(catalog, filters) {
     .sort((a, b) =>
       (onlyDeals ? 0 : b.preferenceScore - a.preferenceScore) ||
       (b.deals[0]?.estimatedSavings ?? 0) - (a.deals[0]?.estimatedSavings ?? 0) ||
+      (a.deals[0]?.estimatedTotal ?? 0) - (b.deals[0]?.estimatedTotal ?? 0) ||
       a.restaurant.name.localeCompare(b.restaurant.name));
 }
 
