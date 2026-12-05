@@ -5,7 +5,6 @@ import Markdown from 'react-markdown';
 import {
   ArrowRight,
   ArrowUp,
-  CreditCard,
   MapPin,
   Mic,
   Navigation,
