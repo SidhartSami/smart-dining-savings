@@ -1,6 +1,6 @@
 # Smart Dining & Savings
 
-A responsive Next.js app for discovering restaurants, matching bank card offers, and estimating the bill before dining.
+A mobile-first Next.js map for discovering Karachi restaurants and matching dining offers to card products. The public map, place details, and card selector work as a guest.
 
 ## Run locally
 
@@ -11,11 +11,22 @@ npm ci
 npm run dev
 ```
 
-Open [Smart Dining locally](http://localhost:3000). The local database starts on first use and persists under `.data/postgres`. It includes fictional restaurants and card products. You can try discovery, Best Deals, and the dining assistant without signing in.
+Open [Smart Dining locally](http://localhost:3000). Pan or zoom, search across Karachi, and select a pin or place row for details. Use **My cards** to filter offers. Card product IDs are stored in your browser. **Use my location** requests browser permission and centers the map when the device is in the covered area.
 
-To try a bill comparison, select **Olive Table**, enter **Rs. 5,000**, and compare **Crescent Bank Platinum Credit** and **Summit Bank Signature Debit**. The capped 30% offer leaves an estimated Rs. 4,725 bill. The 20% offer leaves an estimated Rs. 4,200 bill and ranks first.
+To try a sourced offer, choose **Meezan Bank Visa Infinite Debit** and open **Mizaaj Restaurant** from the Offers tab. The detail view shows the restaurant’s published 30% offer and Rs. 5,000 cap. Confirm validity with the restaurant before you go.
 
-## Account workflows
+## Karachi data
+
+- The map snapshot includes 4,725 named restaurants, cafés, and fast-food venues extracted from OpenStreetMap, plus two separately sourced locations. Coverage depends on the source data.
+- Offers are curated from public bank notices and the restaurant's own offer list. A listed rate does not establish current availability or participation at a particular branch. The app shows publication and expiry information when available.
+- The map uses Leaflet, MapLibre and OpenFreeMap. Its navigation and floating controls use Glisse. Geolocation requires a secure browser context such as HTTPS or localhost.
+- Peekaboo’s terms require written permission to copy its data into another app. This project includes no Peekaboo listings or offers. [Peekaboo terms](https://peekaboo.guru/terms)
+
+See the [Karachi data notes](data/karachi/README.md) for licensing and regeneration.
+
+## Existing account tools
+
+The earlier comparison API and account-based tools use a separate database initialized on first use. With the default local configuration, this database contains fictional offers. Access the staff areas directly at `/partners` or `/admin`.
 
 | Role | What you can do |
 | --- | --- |
