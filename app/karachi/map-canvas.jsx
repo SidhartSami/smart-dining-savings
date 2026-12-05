@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
+import { setWorkerUrl } from 'maplibre-gl';
 import 'leaflet/dist/leaflet.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { inBounds, karachiCenter } from '../../src/karachi-map.js';
 
 const basemap = 'https://tiles.openfreemap.org/styles/liberty';
+setWorkerUrl('/map-assets/maplibre-worker.mjs');
 const fork = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-4 2-5 5-5 9h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 export default function MapCanvas({ rows, activeId, position, focus, onView, onPlace, onReady }) {
