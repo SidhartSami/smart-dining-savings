@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronRight,
-  Coffee,
   Compass,
   CreditCard,
   Crosshair,
@@ -13,7 +12,6 @@ import {
   Minus,
   Plus,
   Search,
-  Utensils,
 } from 'lucide-react';
 import { Button, Glass, Input, TabBar } from 'glisse';
 import {
@@ -27,12 +25,14 @@ import {
   matchingOffers,
   unpackMapCatalog,
 } from '../../src/karachi-map.js';
+import { photoForOffer, photoForPlace } from '../../src/karachi-photos.js';
 import { mapLocationError, readMapLocation } from '../../src/map-location.js';
 import CardOnboarding from '../components/card-onboarding.jsx';
 import DiningChatbot from '../components/dining-chatbot.jsx';
 import { MapCardPanel } from './card-panel.jsx';
 import HomeFeed from './home-feed.jsx';
 import { PlacePanel } from './place-panel.jsx';
+import { VenuePhoto } from './venue-photo.jsx';
 
 const MapCanvas = dynamic(() => import('./map-canvas.jsx'), {
   ssr: false,
@@ -72,11 +72,11 @@ function resolveInitialTab(startTab) {
 function PlaceRow({ row, onOpen }) {
   const { place, offers, distance } = row;
   const best = [...offers].sort((a, b) => (b.rate || 0) - (a.rate || 0))[0];
-  const Icon = place.category === 'cafe' ? Coffee : Utensils;
+  const photo = best && !best.cardIds.length ? photoForOffer(best, place) : photoForPlace(place);
   return (
     <li>
       <button className="map-place-row" type="button" onClick={() => onOpen(place.id)}>
-        <span className={`map-place-symbol ${place.category}`}><Icon size={18} strokeWidth={1.65} aria-hidden="true" /></span>
+        <VenuePhoto photo={photo} className="venue-photo-thumb" sizes="48px" decorative />
         <span className="map-place-identity"><strong>{place.name}</strong><span>{distance.toFixed(1)} km · {place.area || foodLabels[place.category]}</span></span>
         {best ? <span className="map-rate">{discountLabel(best)}</span> : <ChevronRight size={16} className="map-row-arrow" aria-hidden="true" />}
       </button>

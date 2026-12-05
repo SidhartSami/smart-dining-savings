@@ -1,8 +1,10 @@
 'use client';
 
-import { Camera, CreditCard, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Camera, Check, ShieldCheck } from 'lucide-react';
 import { Button, Checkbox, Input } from 'glisse';
 import { useState } from 'react';
+import { issuerArtworkPage } from '../../src/card-artwork.js';
+import { CardArtwork } from './card-artwork.jsx';
 
 export function MapCardPanel({ cards, selected, onToggle, onClear, onShowOffers, onOpenScan }) {
   const [query, setQuery] = useState('');
@@ -35,13 +37,27 @@ export function MapCardPanel({ cards, selected, onToggle, onClear, onShowOffers,
         {[...banks].map(([bank, products]) => (
           <fieldset className="map-bank-group" key={bank}>
             <legend>{bank}</legend>
-            {products.map((card) => (
-              <label key={card.id} className="map-card-choice">
-                <span className="map-card-art"><CreditCard size={18} strokeWidth={1.65} aria-hidden="true" /></span>
-                <strong>{card.name}</strong>
-                <Checkbox aria-label={`${card.bank} ${card.name}`} checked={selected.includes(card.id)} onCheckedChange={(checked) => onToggle(card.id, checked)} />
-              </label>
-            ))}
+            {products.map((card) => {
+              const issuer = issuerArtworkPage(card);
+              const saved = selected.includes(card.id);
+              return (
+                <div key={card.id} className="map-card-entry">
+                  <label className="map-card-choice">
+                    <CardArtwork card={card} />
+                    <span className="map-card-name">
+                      <strong>{card.name}</strong>
+                      {saved && <span className="offer-status is-saved" aria-hidden="true"><Check size={13} /> Saved</span>}
+                    </span>
+                    <Checkbox aria-label={`${card.bank} ${card.name}`} checked={saved} onCheckedChange={(checked) => onToggle(card.id, checked)} />
+                  </label>
+                  {issuer && (
+                    <a className="map-issuer-link" href={issuer} target="_blank" rel="noreferrer" aria-label={`View ${card.bank} ${card.name} artwork on the issuer site`}>
+                      Issuer page <ArrowUpRight size={12} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              );
+            })}
           </fieldset>
         ))}
         {!results.length && <p className="map-empty">No card products match your search.</p>}
