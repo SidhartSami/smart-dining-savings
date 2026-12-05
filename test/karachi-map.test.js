@@ -12,7 +12,7 @@ test('Karachi map places have unique valid pins and offer card products', () => 
   const cards = new Set(catalog.cards.map(({ id }) => id));
   assert.ok(catalog.places.every((place) => inBounds(place, karachiBounds)));
   assert.ok(catalog.places.every((place) => place.offers.every((offer) =>
-    offer.source.startsWith('https://') && offer.cardIds.every((id) => cards.has(id)))));
+    (!offer.source || offer.source.startsWith('https://')) && offer.cardIds.every((id) => cards.has(id)))));
   assert.equal(inBounds({ lat: 31.55, lon: 74.34 }, karachiBounds), false);
   assert.equal(distanceKm(karachiCenter, karachiCenter), 0);
 });

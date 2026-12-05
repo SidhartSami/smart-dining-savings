@@ -12,8 +12,9 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
   const cardsById = new Map(cards.map((card) => [card.id, card]));
   const selectedCards = new Set(selected);
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
-  const reference = place.website || place.locationSource || `https://www.openstreetmap.org/${place.id}`;
-  const sourceText = place.website ? 'Restaurant website' : reference.includes('peekaboo.guru') ? 'Peekaboo Guru' : place.locationSource ? 'Location source' : 'OpenStreetMap';
+  const osmReference = /^(node|way|relation)\/\d+$/.test(place.id) ? `https://www.openstreetmap.org/${place.id}` : null;
+  const reference = place.website || place.locationSource || osmReference;
+  const sourceText = place.website ? 'Restaurant website' : place.locationSource ? 'Location source' : 'OpenStreetMap';
   const photo = photoForPlace(place);
 
   return (
@@ -31,7 +32,7 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
       <div className="map-place-links">
         <a href={directions} target="_blank" rel="noreferrer"><Navigation size={16} aria-hidden="true" /> Directions</a>
         {place.phone && <a href={`tel:${place.phone}`}><Phone size={15} aria-hidden="true" /> Call</a>}
-        <a href={reference} target="_blank" rel="noreferrer">{sourceText} <ArrowUpRight size={15} aria-hidden="true" /></a>
+        {reference && <a href={reference} target="_blank" rel="noreferrer">{sourceText} <ArrowUpRight size={15} aria-hidden="true" /></a>}
       </div>
       <section className="map-offers" aria-labelledby="card-offers-title">
         <h3 id="card-offers-title"><Tag size={17} aria-hidden="true" /> Card offers</h3>
