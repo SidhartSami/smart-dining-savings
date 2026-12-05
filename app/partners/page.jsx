@@ -63,7 +63,9 @@ export default async function PartnersPage({ searchParams }) {
 
   const [restaurants, offers, cards] = await Promise.all([
     rows('SELECT * FROM restaurants WHERE owner_id = $1 ORDER BY created_at DESC', [account.id]),
-    rows(`SELECT offers.*,starts_on::text,ends_on::text,restaurants.name AS restaurant_name,
+    rows(`SELECT offers.id,offers.restaurant_id,offers.card_id,offers.discount_bps,offers.cap,
+                 offers.minimum_spend,offers.weekdays,offers.terms,offers.status,offers.revision,
+                 starts_on::text AS starts_on,ends_on::text AS ends_on,restaurants.name AS restaurant_name,
                  card_products.bank, card_products.name AS card_name
           FROM offers JOIN restaurants ON restaurants.id = restaurant_id
           JOIN card_products ON card_products.id = card_id
