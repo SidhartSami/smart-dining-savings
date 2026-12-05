@@ -42,7 +42,7 @@ h3 { font-size: 1.16rem; }
 .skip-link:focus { top: 8px; }
 .site-header { background: var(--white); border-bottom: 1px solid var(--line); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 72px; }
-.brand-lockup { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding-inline: 11px; border-radius: 12px; background: #4932a5; color: #fff; }
+.brand-lockup { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding-inline: 11px; border-radius: 12px; background: var(--brand-surface); color: #fff; }
 .brand-graphic { position: relative; display: block; flex: none; overflow: hidden; }
 .brand-graphic--wordmark { width: 124px; }
 .brand-graphic--mark { width: 21px; }

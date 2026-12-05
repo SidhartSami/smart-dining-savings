@@ -7,6 +7,8 @@ import { Button, Glass, Input, TabBar } from 'glisse';
 import { discountLabel, distanceKm, foodLabels, inBounds, karachiBounds, karachiCenter, mapResults, matchingOffers, unpackMapCatalog } from '../../src/karachi-map.js';
 import { mapLocationError, readMapLocation } from '../../src/map-location.js';
 import { photoForOffer, photoForPlace } from '../../src/karachi-photos.js';
+import { brandName } from '../../src/dealicious-brand.js';
+import BrandLogo from '../components/brand-logo.jsx';
 import { MapCardPanel } from './card-panel.jsx';
 import { PlacePanel } from './place-panel.jsx';
 import { VenuePhoto } from './venue-photo.jsx';
@@ -176,8 +178,12 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
       <div className="karachi-map-layer" data-glisse-backdrop="">
         <MapCanvas rows={rows} activeId={activeId} position={position} focus={focus} onView={setLocation} onReady={onReady} onPlace={openPlace} onCluster={openCluster} />
       </div>
+      <div className="brand-lockup map-brand">
+        <BrandLogo variant="mark" decorative />
+        <BrandLogo decorative />
+      </div>
       <header className="map-top">
-        <h1 className="map-sr-only">Smart Dining Karachi</h1>
+        <h1 className="map-sr-only">{brandName} Karachi</h1>
         <Input className="map-search" size="lg" icon={<Search />} value={term} onValueChange={(value) => { setTerm(value); setActiveId(null); setCluster(null); setLimit(30); if (tab === 'cards') setTab('places'); }} placeholder="Search restaurants or areas" aria-label="Search restaurants or neighborhoods" clearable />
       </header>
       <div className="map-filters" role="group" aria-label="Place filters">{filters.map(([value, label]) => (

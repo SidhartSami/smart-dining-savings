@@ -1,4 +1,4 @@
-# Smart Dining & Savings
+# Dealicious
 
 A mobile-first Next.js map for discovering Karachi restaurants and matching dining offers to card products. The public map, place details, and card selector work as a guest.
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [Smart Dining locally](http://localhost:3000). Pan or zoom, search across Karachi, and select a pin or place row for details. Use **My cards** to filter offers. Card product IDs are stored in your browser. **Use my location** requests browser permission and centers the map when the device is in the covered area.
+Open [Dealicious locally](http://localhost:3000). Pan or zoom, search across Karachi, and select a pin or place row for details. Use **My cards** to filter offers. Card product IDs are stored in your browser. **Use my location** requests browser permission and centers the map when the device is in the covered area.
 
 To try a sourced offer, choose **Meezan Bank Visa Infinite Debit** and open **Mizaaj Restaurant** from the Offers tab. The detail view shows the restaurant’s published 30% offer and Rs. 5,000 cap. Confirm validity with the restaurant before you go.
 
