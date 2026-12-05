@@ -22,7 +22,7 @@
 .map-top { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 12px); inset-inline: 52px; display: grid; gap: 8px; pointer-events: none; }
 .map-top > * { pointer-events: auto; }
 .map-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.map-search { width: 100%; }
+.map-top .map-search { width: 100%; max-width: none; }
 .map-search input { min-height: initial; font-size: 16px; }
 .map-filters { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 59px); left: 8px; right: 53px; display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 3px 2px 6px; }
 .map-filters > * { flex: 0 0 auto; white-space: nowrap; }
