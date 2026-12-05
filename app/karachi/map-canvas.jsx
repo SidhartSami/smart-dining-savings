@@ -6,7 +6,7 @@ import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import { setWorkerUrl } from 'maplibre-gl';
 import 'leaflet/dist/leaflet.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { inBounds, karachiCenter } from '../../src/karachi-map.js';
+import { karachiCenter } from '../../src/karachi-map.js';
 import { groupMapRows } from '../../src/map-clusters.js';
 
 const basemap = 'https://tiles.openfreemap.org/styles/liberty';
@@ -26,7 +26,7 @@ function placeIcon(place, offers, active, zoom) {
   });
 }
 
-export default function MapCanvas({ rows, activeId, position, focus, onView, onPlace, onCluster, onReady }) {
+export default function MapCanvas({ spatialIndex, activeId, position, focus, onView, onPlace, onCluster, onReady }) {
   const node = useRef(null);
   const map = useRef(null);
   const layers = useRef(null);
@@ -73,9 +73,11 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
     draw.current = () => {
       if (!map.current || !layers.current) return;
       const instance = map.current;
-      const bounds = instance.getBounds();
+      const bounds = instance.getBounds().pad(0.12);
       const limits = [bounds.getSouth(), bounds.getWest(), bounds.getNorth(), bounds.getEast()];
-      const nearby = rows.filter(({ place }) => inBounds(place, limits) || place.id === activeId);
+      const nearby = spatialIndex.within(limits);
+      const activeRow = spatialIndex.get(activeId);
+      if (activeRow && !nearby.includes(activeRow)) nearby.push(activeRow);
       const zoom = instance.getZoom();
       const cellSize = zoom < 14 ? 54 : zoom < 17 ? 42 : 34;
       const groups = groupMapRows(nearby, ({ lat, lon }) => instance.project([lat, lon], zoom), cellSize, activeId);
@@ -115,7 +117,7 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
       }
     };
     draw.current();
-  }, [rows, activeId, onPlace, onCluster]);
+  }, [spatialIndex, activeId, onPlace, onCluster]);
 
   useEffect(() => {
     if (!map.current || !focus) return;

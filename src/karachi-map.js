@@ -35,7 +35,7 @@ export function matchingOffers(place, selected, date) {
     (!selected.length || offer.cardIds.some((id) => selected.includes(id))));
 }
 
-export function mapResults(places, { term, filter, date, selected, center }) {
+export function filterMapRows(places, { term, filter, date, selected }) {
   const terms = placeNameKey(term).split(' ').filter(Boolean);
   return places.flatMap((place) => {
     if (terms.length) {
@@ -47,8 +47,17 @@ export function mapResults(places, { term, filter, date, selected, center }) {
     if (filter === 'fast_food' && place.category !== 'fast_food') return [];
     const offers = matchingOffers(place, selected, date);
     if (filter === 'offers' && !offers.length) return [];
-    return [{ place, offers, distance: distanceKm(center, place) }];
-  }).sort((a, b) => a.distance - b.distance || a.place.name.localeCompare(b.place.name));
+    return [{ place, offers }];
+  });
+}
+
+export function rankMapRows(rows, center) {
+  return rows.map((row) => ({ ...row, distance: distanceKm(center, row.place) }))
+    .sort((a, b) => a.distance - b.distance || a.place.name.localeCompare(b.place.name));
+}
+
+export function mapResults(places, { center, ...filters }) {
+  return rankMapRows(filterMapRows(places, filters), center);
 }
 
 export function discountLabel(offer) {

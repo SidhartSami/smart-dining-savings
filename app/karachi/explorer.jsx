@@ -19,16 +19,18 @@ import { buildHomeFeed } from '../../src/home-feed.js';
 import {
   discountLabel,
   distanceKm,
+  filterMapRows,
   foodLabels,
   inBounds,
   karachiBounds,
   karachiCenter,
-  mapResults,
   matchingOffers,
+  rankMapRows,
   unpackMapCatalog,
 } from '../../src/karachi-map.js';
 import { photoForOffer, photoForPlace } from '../../src/karachi-photos.js';
 import { mapLocationError, readMapLocation } from '../../src/map-location.js';
+import { indexMapRows } from '../../src/map-viewport.js';
 import BrandLogo from '../components/brand-logo.jsx';
 import CardOnboarding from '../components/card-onboarding.jsx';
 import DiningChatbot from '../components/dining-chatbot.jsx';
@@ -138,11 +140,11 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
   const onReady = useCallback((instance) => { map.current = instance; }, []);
   const setLocation = useCallback((next) => setView(next), []);
   const reference = position || view.center;
+  const isMapSurface = !['feed', 'chat'].includes(tab);
 
   const walletStats = useMemo(() => {
     const summary = buildHomeFeed(catalog, {
       savedCardIds: selected,
-      center: reference,
       date,
       limit: 1,
       onlySavedCards: selected.length > 0,
@@ -151,17 +153,22 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
       matchedVenuesCount: selected.length > 0 ? summary.stats.matchedPlacesCount : summary.stats.totalPlacesWithOffers,
       topDiscount: summary.stats.topDiscount,
     };
-  }, [catalog, selected, reference, date]);
+  }, [catalog, selected, date]);
 
   const rows = useMemo(
-    () => mapResults(catalog.places, { term, filter, date, selected, center: reference }),
-    [catalog.places, term, filter, date, selected, reference],
+    () => mapMounted ? filterMapRows(catalog.places, { term, filter, date, selected }) : [],
+    [catalog.places, term, filter, date, selected, mapMounted],
   );
-  const listing = cluster
-    ? rows.filter(({ place }) => cluster.has(place.id))
-    : term.trim() || filter === 'offers'
-      ? rows
-      : rows.filter(({ place }) => inBounds(place, view.bounds));
+  const spatialIndex = useMemo(() => indexMapRows(rows), [rows]);
+  const listing = useMemo(() => {
+    if (!isMapSurface || tab === 'cards') return [];
+    const candidates = cluster
+      ? Array.from(cluster, (id) => spatialIndex.get(id)).filter(Boolean)
+      : term.trim() || filter === 'offers'
+        ? rows
+        : spatialIndex.within(view.bounds);
+    return rankMapRows(candidates, reference);
+  }, [isMapSurface, tab, cluster, spatialIndex, term, filter, rows, view.bounds, reference]);
   const activePlace = places.get(activeId);
   const activeRow = activePlace && {
     place: activePlace,
@@ -272,7 +279,6 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
   }, []);
 
   const navTabValue = tab === 'places' || tab === 'offers' ? 'map' : tab;
-  const isMapSurface = !['feed', 'chat'].includes(tab);
   const heading = cluster ? 'Places at this pin' : tab === 'offers' ? 'Card offers' : term.trim() ? 'Search results' : 'Places near here';
   const empty = filter === 'offers'
     ? 'No sourced offers match these filters. Try different cards or clear your search.'
@@ -283,7 +289,7 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
       {mapMounted && (
         <div className="karachi-map-layer" data-glisse-backdrop="">
           <MapCanvas
-            rows={rows}
+            spatialIndex={spatialIndex}
             activeId={activeId}
             position={position}
             focus={focus}
