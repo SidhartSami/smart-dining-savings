@@ -176,7 +176,7 @@ export default function KarachiExplorer({ catalog: rawCatalog, date, startTab = 
       </div>
       <header className="map-top">
         <h1 className="map-sr-only">Smart Dining Karachi</h1>
-        <Input className="map-search" size="lg" icon={<Search />} value={term} onValueChange={(value) => { setTerm(value); setActiveId(null); setCluster(null); setLimit(30); if (tab === 'cards') setTab('places'); }} placeholder="Search restaurants or neighborhoods" aria-label="Search restaurants or neighborhoods" clearable />
+        <Input className="map-search" size="lg" icon={<Search />} value={term} onValueChange={(value) => { setTerm(value); setActiveId(null); setCluster(null); setLimit(30); if (tab === 'cards') setTab('places'); }} placeholder="Search restaurants or areas" aria-label="Search restaurants or neighborhoods" clearable />
       </header>
       <div className="map-filters" role="group" aria-label="Place filters">{filters.map(([value, label]) => (
           <Button type="button" key={value} size="sm" variant={filter === value ? 'filled' : 'glass'} aria-pressed={filter === value} onClick={() => chooseFilter(value)}>{label}</Button>
