@@ -42,7 +42,7 @@
 .map-secondary { color: var(--map-muted); font-size: .81rem; }
 .map-panel-heading .map-secondary { margin-top: 3px; }
 .map-place-list { display: grid; gap: 5px; margin: 0 0 8px; padding: 0; list-style: none; }
-.map-place-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(0, auto); align-items: center; width: 100%; gap: 9px; background: #fffdfbd9; border: 1px solid var(--map-edge); color: inherit; padding: 7px 9px; text-align: left; border-radius: 14px; }
+.map-place-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, auto); align-items: center; width: 100%; gap: 9px; background: #fffdfbd9; border: 1px solid var(--map-edge); color: inherit; padding: 7px 9px; text-align: left; border-radius: 14px; }
 .map-place-row:hover { background: #eee9fd9c; }
 .map-place-symbol { display: grid; place-items: center; background: #e8e1fb; color: #4d35ae; border-radius: 12px; width: 36px; height: 36px; }
 .map-place-symbol.cafe { background: #f1e5db; color: #704825; }
@@ -58,10 +58,14 @@
 .map-credits a:hover, .map-place-links a:hover, .map-offer a:hover { text-decoration: underline; }
 .map-place-detail, .map-card-panel { display: grid; gap: 10px; }
 .map-place-detail > button, .map-offers > button { justify-self: start; }
-.place-hero { min-height: 90px; display: flex; align-items: flex-end; justify-content: space-between; padding: 15px; color: #4f38ae; border-radius: 17px; background: linear-gradient(130deg,#e8e1fb,#f2edf8 65%,#d7e6fb); }
-.place-hero.cafe { color: #704825; background: linear-gradient(130deg,#efe2d5,#faeee6 70%,#e6dcfa); }
-.place-hero.fast_food { color: #914c31; background: linear-gradient(130deg,#f3ded4,#faeee6 70%,#e6dcfa); }
-.place-hero span { font-size: .8rem; font-weight: 680; }
+.venue-photo { display: grid; position: relative; place-items: center; overflow: hidden; background: #ede7fa; color: #654aa4; }
+.venue-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.venue-photo img[hidden] { display: none; }
+.venue-photo-thumb { width: 48px; height: 41px; border-radius: 9px; }
+.venue-photo-hero { width: 100%; height: clamp(112px, 22vh, 195px); border-radius: 15px; }
+.venue-photo-figure { display: grid; margin: 0; gap: 4px; }
+.venue-photo-credit { color: var(--map-muted); font-size: .68rem; }
+.venue-photo-credit a { text-decoration: underline; text-underline-offset: 2px; }
 .map-place-links, .map-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; }
 .map-place-links a, .map-offer a { display: inline-flex; align-items: center; gap: 5px; color: #5236b8; font-size: .81rem; font-weight: 690; }
 .map-offers { display: grid; gap: 8px; border-top: 1px solid var(--map-edge); padding-top: 12px; margin-top: 4px; }

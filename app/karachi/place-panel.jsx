@@ -1,9 +1,11 @@
 'use client';
 
-import { ArrowLeft, ArrowUpRight, CalendarDays, CreditCard, MapPin, Navigation, Phone, Star, Tag, Utensils } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CalendarDays, CreditCard, MapPin, Navigation, Phone, Star, Tag } from 'lucide-react';
 import { Button } from 'glisse';
 import { dateLabel, money } from '../../src/display.js';
 import { discountLabel, foodLabels } from '../../src/karachi-map.js';
+import { photoForPlace } from '../../src/karachi-photos.js';
+import { PhotoCredit, VenuePhoto } from './venue-photo.jsx';
 
 export function PlacePanel({ row, cards, selected, onClose, onCards }) {
   const { place, offers, distance } = row;
@@ -11,15 +13,17 @@ export function PlacePanel({ row, cards, selected, onClose, onCards }) {
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
   const reference = place.website || place.locationSource || `https://www.openstreetmap.org/${place.id}`;
   const sourceText = place.website ? 'Restaurant website' : reference.includes('peekaboo.guru') ? 'Peekaboo Guru' : place.locationSource ? 'Location source' : 'OpenStreetMap';
+  const photo = photoForPlace(place);
 
   return (
     <article className="map-place-detail" aria-labelledby="place-title">
       <Button size="md" icon={<ArrowLeft />} onClick={onClose}>Back to places</Button>
-      <div className={`place-hero ${place.category}`}>
-        <Utensils size={39} aria-hidden="true" />
-        <span>{foodLabels[place.category]}{place.rating ? <> · <Star size={13} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px' }} /> {Number(place.rating).toFixed(1)}</> : null}</span>
-      </div>
       <h2 id="place-title">{place.name}</h2>
+      <figure className="venue-photo-figure">
+        <VenuePhoto photo={photo} className="venue-photo-hero" sizes="(max-width: 760px) 100vw, 640px" />
+        <figcaption><PhotoCredit photo={photo} /></figcaption>
+      </figure>
+      <p className="map-secondary">{foodLabels[place.category]}{place.rating ? <> · <Star size={13} aria-hidden="true" /> {Number(place.rating).toFixed(1)}</> : null}</p>
       <p className="map-secondary"><MapPin size={16} aria-hidden="true" /> {[place.address, place.area && !place.address?.toLowerCase().includes(place.area.toLowerCase()) ? place.area : '', 'Karachi'].filter(Boolean).join(', ')} · {distance.toFixed(1)} km</p>
       {place.cuisine && <p className="map-secondary">Cuisine · {place.cuisine.replaceAll('_', ' ').replaceAll(';', ', ')}</p>}
       {place.hours && <p className="map-secondary"><CalendarDays size={16} aria-hidden="true" /> {place.hours}</p>}
