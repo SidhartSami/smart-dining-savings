@@ -3,7 +3,6 @@ import { sendAnthropicMessage } from '../../../../src/anthropic-client.js';
 import { matchDetectedCards } from '../../../../src/card-matcher.js';
 import { getCachedCatalog } from '../../../../src/chat-retrieval.js';
 import { database } from '../../../../src/db.js';
-import { currentAccount } from '../../../../src/session.js';
 
 const MAX_BASE64_LENGTH = 7_500_000;
 const MAX_BODY_LENGTH = 7_600_000;
@@ -16,6 +15,7 @@ const requestSchema = z.object({
 
 async function safeCurrentAccount() {
   try {
+    const { currentAccount } = await import('../../../../src/session.js');
     return await currentAccount();
   } catch {
     return null;
