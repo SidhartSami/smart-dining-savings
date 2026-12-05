@@ -121,6 +121,13 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; font-size: .87
 .terms dt { font-weight: 700; }
 .terms dd { margin: 1px 0 0; color: var(--muted); }
 .terms-note { grid-column: 1 / -1; }
+.workspace-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 18px; align-items: start; }
+.detail-intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; }
+.detail-photo { height: 100%; min-height: 235px; border-radius: 10px; }
+.stat-panel { display: grid; gap: 10px; background: var(--deep); color: var(--white); }
+.stat-panel svg { color: var(--lime); }
+.clean-list { list-style: none; padding: 0; margin: 0; display: grid; }
+.clean-list > li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
 
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 32px); }
@@ -132,6 +139,7 @@ summary { cursor: pointer; color: var(--green); font-weight: 650; font-size: .87
   .hero h1 { font-size: clamp(2.7rem, 8vw, 4.1rem); }
   .restaurant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filter-bar { grid-template-columns: 1fr 1fr; }
+  .workspace-grid, .detail-intro { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .form-grid.two { grid-template-columns: 1fr; }
