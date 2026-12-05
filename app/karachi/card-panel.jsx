@@ -8,7 +8,11 @@ export function MapCardPanel({ cards, selected, onToggle, onClear, onShowOffers 
   const [query, setQuery] = useState('');
   const words = query.trim().toLowerCase().split(/\s+/);
   const results = cards.filter((card) => words.every((word) => `${card.bank} ${card.name}`.toLowerCase().includes(word)));
-  const banks = Map.groupBy(results, (card) => card.bank);
+  const banks = new Map();
+  for (const card of results) {
+    if (!banks.has(card.bank)) banks.set(card.bank, []);
+    banks.get(card.bank).push(card);
+  }
   return (
     <section className="map-card-panel" aria-labelledby="map-cards-title">
       <div className="map-card-title"><h2 id="map-cards-title">My cards</h2><span aria-live="polite">{selected.length} saved</span></div>
