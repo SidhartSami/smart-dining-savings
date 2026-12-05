@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { inBounds, karachiCenter } from '../../src/karachi-map.js';
 
-const tiles = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+const basemap = 'https://tiles.openfreemap.org/styles/liberty';
 const fork = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-4 2-5 5-5 9h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 export default function MapCanvas({ rows, activeId, position, focus, onView, onPlace, onReady }) {
@@ -14,12 +16,21 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
   const layers = useRef(null);
   const current = useRef(null);
   const draw = useRef(null);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
 
   useEffect(() => {
     const instance = L.map(node.current, { zoomControl: false, attributionControl: false, minZoom: 10, maxZoom: 19 })
       .setView([karachiCenter.lat, karachiCenter.lon], 12);
     map.current = instance;
-    L.tileLayer(tiles, { maxZoom: 19, subdomains: 'abcd', crossOrigin: 'anonymous' }).addTo(instance);
+    try {
+      const background = maplibreGL({ style: basemap }).addTo(instance).getMaplibreMap();
+      background.once('load', () => setMapUnavailable(false));
+      background.on('error', () => {
+        if (!background.isStyleLoaded()) setMapUnavailable(true);
+      });
+    } catch {
+      setMapUnavailable(true);
+    }
     layers.current = L.layerGroup().addTo(instance);
     const update = () => {
       const bounds = instance.getBounds();
@@ -83,5 +94,8 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
     }).addTo(map.current);
   }, [position]);
 
-  return <div ref={node} className="karachi-map-canvas" role="region" aria-label="Interactive map of Karachi" />;
+  return <>
+    <div ref={node} className="karachi-map-canvas" role="region" aria-label="Interactive map of Karachi" />
+    {mapUnavailable && <p className="map-basemap-notice" role="status">Map streets are unavailable. Place pins and search still work.</p>}
+  </>;
 }

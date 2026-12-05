@@ -170,7 +170,7 @@ export default function KarachiExplorer({ catalog, date, startTab = 'map' }) {
         </div>
       </Glass>
       <nav className="map-bottom" aria-label="Dining navigation"><TabBar items={navigation} value={tab} onValueChange={chooseTab} /></nav>
-      <div className="map-credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a><span> · </span><a href="https://carto.com/attribution/" target="_blank" rel="noreferrer">© CARTO</a></div>
+      <div className="map-credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a><span> · </span><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a><span> · </span><a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a></div>
     </div>
   );
 }
