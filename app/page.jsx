@@ -27,7 +27,7 @@ export default async function Home({ searchParams }) {
         <div className="hero-content">
           <p className="hero-label"><CreditCard size={17} aria-hidden="true" /> Dining offers for your cards</p>
           <h1 id="discovery-title">Eat well.<br /><em>Spend less.</em></h1>
-          <p className="hero-description">Find a place you’ll love, see which card to use, and know what you’ll pay before you book.</p>
+          <p className="hero-description">Find a place you’ll love, see which card to use, and estimate what you’ll pay before you go.</p>
           <Link className="button light" href="/deals">Find my best deal <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
         <div className="hero-image" />
