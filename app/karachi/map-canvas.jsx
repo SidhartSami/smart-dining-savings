@@ -10,7 +10,20 @@ import { inBounds, karachiCenter } from '../../src/karachi-map.js';
 
 const basemap = 'https://tiles.openfreemap.org/styles/liberty';
 setWorkerUrl('/map-assets/maplibre-worker.mjs');
-const fork = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-4 2-5 5-5 9h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const pinShape = '<svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 1.5C7.1 1.5 1.5 7.1 1.5 14c0 8.1 8.3 16.3 12.5 20.5 4.2-4.2 12.5-12.4 12.5-20.5C26.5 7.1 20.9 1.5 14 1.5Z" fill="currentColor" stroke="white" stroke-width="2"/><circle cx="14" cy="14" r="3.8" fill="white"/></svg>';
+
+function placeIcon(place, offers, active, zoom) {
+  const rate = Math.max(0, ...offers.map(({ rate }) => Number.isFinite(rate) ? rate : 0));
+  const size = zoom < 15 && !active ? [23, 30] : [28, 36];
+  const badge = rate && (active || zoom >= 15) ? `<span class="map-pin-rate">${rate}%</span>` : '';
+  const category = place.category === 'cafe' ? 'cafe' : place.category === 'fast_food' ? 'fast-food' : 'restaurant';
+  return L.divIcon({
+    className: `karachi-pin ${category}${offers.length ? ' deal' : ''}${active ? ' active' : ''}`,
+    html: pinShape + badge,
+    iconSize: size,
+    iconAnchor: [size[0] / 2, size[1] - 1],
+  });
+}
 
 export default function MapCanvas({ rows, activeId, position, focus, onView, onPlace, onReady }) {
   const node = useRef(null);
@@ -76,13 +89,9 @@ export default function MapCanvas({ rows, activeId, position, focus, onView, onP
       }).slice(0, atCityZoom ? 90 : 145);
       for (const { place, offers } of rendered) {
         const active = place.id === activeId;
-        const tier = active ? 'active' : offers.length ? 'deal' : atCityZoom ? 'dot' : 'standard';
-        const rate = Math.max(0, ...offers.map((offer) => offer.rate || 0));
-        const content = tier === 'dot' ? '<span></span>' : rate ? `${rate}%` : fork;
-        const size = tier === 'dot' ? 16 : 34;
         const marker = L.marker([place.lat, place.lon], {
           title: place.name,
-          icon: L.divIcon({ className: `karachi-pin ${tier}`, html: content, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
+          icon: placeIcon(place, offers, active, map.current.getZoom()),
           zIndexOffset: active ? 2000 : offers.length ? 1000 : 0,
         }).on('click', () => onPlace(place.id)).addTo(layers.current);
         marker.getElement()?.setAttribute('aria-label', place.name);
